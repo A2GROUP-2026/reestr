@@ -53,7 +53,9 @@ textarea.inp{resize:vertical;min-height:76px}
 /* ---------- app shell ---------- */
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 .bar-in{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap}
-.tabs{display:flex;gap:2px;background:var(--raise);border-radius:9px;padding:3px}
+.tabs{display:flex;gap:2px;background:var(--raise);border-radius:9px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tab{white-space:nowrap;flex:0 0 auto}
+@media(max-width:480px){.tabs .tab{padding:6px 8px;font-size:13px}}
 .tab{border:0;background:transparent;border-radius:7px;padding:6px 12px;font-weight:500;color:var(--muted)}
 .tab[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .search{flex:1 1 220px;min-width:0}
@@ -99,7 +101,7 @@ textarea.inp{resize:vertical;min-height:76px}
 .r-phones{text-align:right;font-variant-numeric:tabular-nums}
 .r-sub{color:var(--muted);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
-.phone{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.phone{display:flex;gap:6px;align-items:center;white-space:nowrap;flex-wrap:wrap}
 .tap{border:0;background:none;padding:0;font-variant-numeric:tabular-nums;color:var(--ink);cursor:copy}
 .tap:hover{color:var(--accent)}
 .tap+em{font-style:normal;color:var(--muted);font-size:13px;margin-left:6px}
@@ -385,9 +387,73 @@ tr.qrow td.qp{font-weight:500}
   .price-row,.price-head{grid-template-columns:minmax(0,1fr) 56px 96px 28px}
   .imp-row{grid-template-columns:20px minmax(0,1fr) 52px 86px}
   .sp-head,.sp-row{grid-template-columns:minmax(0,1fr) 40px 80px 80px 24px}
-  .imp-row.sp{grid-template-columns:20px minmax(0,1fr) 44px 70px 70px 0}
+  .imp-row.sp{grid-template-columns:20px repeat(3,minmax(0,1fr))}
+  /* on a phone the name takes the whole line, unit and prices go below it */
+  .imp-row.sp [data-simp=name],.imp-row [data-imp=work]{grid-column:2/-1}
+  .imp-row.sp [data-simp=unit],.imp-row [data-imp=unit]{grid-column:2}
+  .imp-row.sp>span:not(.sp-sim):empty{display:none}
+  .imp-row{grid-template-columns:20px 80px minmax(0,1fr);row-gap:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .imp-row.sp{grid-template-columns:20px repeat(3,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:no-preference){ .panel{animation:slide .18s ease-out} @keyframes slide{from{transform:translateX(24px)}to{transform:none}} }
+
+/* ---------- suppliers v3: same look as contractors (rail of categories, dense list, one side panel) ---------- */
+:root{--sx-navy:var(--ink);--sx-or:var(--accent);--sx-or2:var(--accent);--sx-soft:var(--soft);--sx-line:var(--line);--sx-mut:var(--muted)}
+.sx-card,.sx-box{border-radius:12px;box-shadow:none}
+.sx-row:hover,.sx-hi:hover,.prow:hover td{background:var(--raise)}
+.sx-kick2{color:var(--accent)}
+.sx-btn{background:var(--accent)} .sx-btn:hover{filter:brightness(1.08);background:var(--accent)}
+.sx-field{font-weight:400;border-color:var(--line);background:var(--surface);border-radius:8px;height:40px}
+.row.mat{grid-template-columns:minmax(0,2fr) minmax(120px,1fr) 104px 140px 140px 88px}
+.row.sup3{grid-template-columns:minmax(0,1.8fr) minmax(0,1.6fr) 84px 110px 158px}
+.r-pr{text-align:right;display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}
+.r-pr b{font-weight:500;font-variant-numeric:tabular-nums}
+.r-pr small,.r-cnt small{color:var(--muted);font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.r-cnt{font-size:14px;color:var(--muted)}
+.r-date{font-size:13px;color:var(--muted);text-align:right}
+.r-pr .lbl{display:none}
+.mq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.mq:first-of-type{border-top:0}
+.mq .qcell{text-align:right}
+.mq-n{font-size:13px;color:var(--muted);white-space:pre-line;margin-top:2px}
+.mq-rank{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--raise);color:var(--muted);font-size:12px;font-weight:600;margin-right:6px}
+.mq-rank.top{background:var(--ok-bg);color:var(--ok)}
+.pick{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:4px;max-height:300px;overflow-y:auto}
+.pick:empty{display:none}
+.pk{border:0;border-top:1px solid var(--line);background:var(--surface);text-align:left;padding:8px 11px;font-size:14px;line-height:1.3}
+.pk:first-child{border-top:0}
+.pk:hover,.pk:focus-visible{background:var(--soft)}
+.pk small{display:block;color:var(--muted);font-size:12px}
+.pk.new{color:var(--accent);font-weight:500}
+.chosen{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);border-radius:8px;padding:8px 11px;font-size:14px}
+.chosen small{display:block;color:var(--muted);font-size:12px}
+.newbox{border:1px dashed var(--accent);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:12px;background:var(--raise)}
+.sim{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.sim:first-of-type{border-top:0}
+@media (max-width:900px){
+  .row.mat,.row.sup3{grid-template-columns:minmax(0,1fr) auto}
+  .row.mat .r-pr{align-items:flex-start;text-align:left}
+  .row.mat .r-pr .lbl{display:inline;color:var(--muted);font-size:12px;font-weight:400}
+  .row.mat .r-cnt,.row.sup3 .r-cnt{text-align:right}
+  .row.mat .r-date:empty,.row.mat .r-pr:empty{display:none}
+}
+/* long names wrap instead of being cut with «…» */
+.row.mat>.r-name,.row.sup3>.r-name,.row.mat>.r-types,.row.sup3>.r-types,.row.sup3>*:nth-child(2),.row.mat>*:nth-child(2){white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.rail-i span{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.mq-n.clamp{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:help}
+.imp-row .sp-sim{grid-column:2/-1;font-size:13px;margin:-2px 0 4px}
+.inp.bad{border-color:var(--danger,#dc2626)}
+.chlist{margin-top:8px;max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:4px}
+.chm{display:flex;justify-content:space-between;gap:8px;align-items:baseline;text-align:left;border:0;background:transparent;border-radius:7px;padding:8px 10px;font:inherit;font-size:14px;cursor:pointer;color:inherit}
+.chm small{color:var(--muted);white-space:nowrap;font-size:12px}
+.chm:hover{background:var(--raise)}
+.chm.on{background:var(--accent);color:#fff}.chm.on small{color:rgba(255,255,255,.8)}
+.sx-checks.row{flex-direction:row;flex-wrap:wrap;max-height:none;margin-top:8px}
+.jump{border:0;background:transparent;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-align:left}
+.jump:hover{text-decoration:underline}
+.pw-text .jump{color:inherit;font-weight:inherit}
+.pw-text .jump:hover{color:var(--accent)}
+@media (max-width:1200px){.chlist{max-height:260px}}
 </style>
 
 </head>
@@ -635,7 +701,7 @@ function filtered(){
     else if(S.cat.indexOf("st:")===0){var sid=S.cat.slice(3);if(!(c.cats||[]).some(function(x){var k=catById(x);return k&&k.stage===sid}))return false}
     else if(S.cat!=="all"&&(c.cats||[]).indexOf(S.cat)<0)return false;
     if(S.status!=="all"&&(c.status||"new")!==S.status)return false;
-    if(S.city&&c.city!==S.city)return false;
+    if(S.city&&norm(c.city).trim()!==norm(S.city).trim())return false;
     if(q){var hay=norm([c.name,c.spec,c.city,c.note,c.objects,(c.cats||[]).map(function(x){var k=catById(x);return k?k.name:""}).join(" ")].join(" "));
       var hit=hay.indexOf(q)>=0;if(!hit&&qd.length>=3)hit=(c.phones||[]).some(function(p){return p.indexOf(qd)>=0||p.indexOf(normPhone(qd).slice(1))>=0&&qd.length>=10});
       if(!hit)return false}
@@ -646,6 +712,11 @@ function filtered(){
     return norm(a.name).localeCompare(norm(b.name),"ru")});
   return arr;
 }
+/* one spelling per city: «краснодар» and «Краснодар» are the same city */
+function cityList(list){var by={};list.forEach(function(c){var t=String(c.city||"").trim();if(!t)return;var k=norm(t);if(!by[k]||(by[k]===by[k].toLowerCase()&&t!==t.toLowerCase()))by[k]=t});
+  return Object.keys(by).map(function(k){var t=by[k];return t.charAt(0).toUpperCase()+t.slice(1)}).sort(function(a,b){return a.localeCompare(b,"ru")})}
+function fixCity(c){c=String(c||"").trim().replace(/\s+/g," ");if(!c)return "";var ex=cityList(S.list).filter(function(x){return norm(x)===norm(c)})[0];return ex||c.charAt(0).toUpperCase()+c.slice(1)}
+function showWarn(t){var w=$("fWarn");if(!w)return;w.innerHTML=t?'<div class="warnbox">'+t+"</div>":"";if(t)try{w.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){w.scrollIntoView()}}
 function counts(){var m={none:0};modeList().forEach(function(c){var any=false;(c.cats||[]).forEach(function(x){if(catById(x)){m[x]=(m[x]||0)+1;any=true}});if(!any)m.none++});return m}
 
 /* ---------- render ---------- */
@@ -654,7 +725,8 @@ function render(){
   document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",String(t.dataset.tab===S.tab))});
   $("wrap").classList.toggle("one",S.tab==="rates");$("rail").hidden=S.tab==="rates";
   var sp=S.tab==="supply";document.querySelectorAll("[data-for]").forEach(function(b){b.hidden=(b.dataset.for==="s")!==sp});
-  $("wrap").classList.toggle("sx-mode",sp);document.body.classList.toggle("sx-mode",sp);$("q").hidden=sp;
+  var qv=sp?(S.sq||""):(S.q||"");if($("q").value!==qv)$("q").value=qv;
+  $("q").placeholder=sp?"Поиск: материал, поставщик, телефон":"Поиск: имя, телефон, город, заметка";
   if(sp){renderSupply();return}
   if(S.tab==="rates"){renderRates();return}
   var m=counts(),ML=modeList(),P=pmode(),WHO=P?"партнёры":"подрядчики",curStage=S.cat.indexOf("st:")===0?S.cat.slice(3):((catById(S.cat)||{}).stage||"");
@@ -672,7 +744,7 @@ function render(){
     r+="</div>"});
   $("rail").innerHTML=r;
   var arr=filtered(),cur=S.cat==="all"?"Все "+WHO:S.cat==="none"?"Без вида работ":S.cat.indexOf("st:")===0?(STAGES.filter(function(x){return x.id===S.cat.slice(3)})[0]||{}).name:(catById(S.cat)||{}).name||"";
-  var cities=[];ML.forEach(function(c){if(c.city&&cities.indexOf(c.city)<0)cities.push(c.city)});cities.sort(function(a,b){return a.localeCompare(b,"ru")});
+  var cities=cityList(ML);
   var h='<div class="tools"><h2>'+esc(cur)+"<small>"+(S.loaded?"Показано "+arr.length+" из "+ML.length:"Загружаю список…")+"</small></h2>"+
     '<select class="inp rail-select" id="catSel" aria-label="Вид работ">'+opts+"</select>"+
     '<select class="inp" id="citySel" aria-label="Город"><option value="">Все города</option>'+cities.map(function(c){return '<option'+(S.city===c?" selected":"")+">"+esc(c)+"</option>"}).join("")+"</select>"+
@@ -701,7 +773,8 @@ function priceText(p){return (p.price||"")+(p.unit?" · "+p.unit:"")}
 function canonName(w){return S.aliases[nkey(w)]||w}
 function ck(w){return nkey(canonName(w))}
 function quotesFor(work){var k=ck(work),out=[];S.list.forEach(function(c){(c.prices||[]).forEach(function(p){if(ck(p.work)===k)out.push({c:c,p:p})})});return out}
-function firstNum(s){var m=String(s||"").replace(/\s/g,"").match(/\d+(?:[.,]\d+)?/);return m?parseFloat(m[0].replace(",",".")):null}
+/* «1.000» and «1,500» written by people mean thousands, «2,5» is a fraction */
+function firstNum(s){var m=String(s||"").replace(/\s/g,"").match(/\d+(?:[.,]\d+)*/);if(!m)return null;var t=m[0];if(/^[1-9]\d{0,2}([.,]\d{3})+$/.test(t))return parseInt(t.replace(/\D/g,""),10);return parseFloat(t.replace(/[.,](?=.*[.,])/g,"").replace(",","."))}
 function unitKey(p){return norm((p.price||"").replace(/[\d\s.,≈~]|от|ориентир|прим/gi,"")+"|"+(p.unit||"")).replace(/\s/g,"")}
 
 /* ---------- prices: excel ---------- */
@@ -713,7 +786,7 @@ function guessCols(rows){
   var g={work:-1,unit:-1,price:-1,note:-1,start:0};
   for(var i=0;i<Math.min(rows.length,15);i++){var r=rows[i].map(function(x){return norm(x)}),w=-1,u=-1,p=-1;
     r.forEach(function(x,j){if(g.note<0&&/примеч|состав|входит|описан|коммент/.test(x))g.note=j});
-    r.forEach(function(x,j){if(j===g.note)return;if(w<0&&/наимен|работ|вид работ|перечень/.test(x))w=j;else if(u<0&&/^ед|ед\.|единиц/.test(x))u=j;else if(p<0&&/цен|руб|стоим|р\/|прайс/.test(x)&&!/кол/.test(x))p=j});
+    r.forEach(function(x,j){if(j===g.note)return;if(w<0&&/наимен|работ|вид работ|перечень|^товар|материал|продукц|номенклат/.test(x))w=j;else if(u<0&&/^ед|ед\.|единиц|^упак|фасовк/.test(x))u=j;else if(p<0&&/цен|руб|стоим|р\/|прайс/.test(x)&&!/кол/.test(x))p=j});
     r.forEach(function(x,j){if(/цена/.test(x)&&j!==w&&j!==u)p=p<0||!/цена/.test(r[p])?j:p});
     if(w>=0&&p>=0){g={work:w,unit:u,price:p,note:g.note,start:i+1};
       var tx=function(j){var c=0,t=0;for(var k=i+1;k<Math.min(rows.length,i+60);k++){var x=String((rows[k]||[])[j]||"").trim();if(x)t++;if((x.match(/[а-яёa-z]/gi)||[]).length>=6)c++}return c};
@@ -738,20 +811,27 @@ function rowsFromSheet(rows,g,withSec){
   return out;
 }
 /* ---------- prices: pasted text ---------- */
-function parsePriceText(t){
+function parsePriceText(t,flat){
   var out=[],parent="",lastNum="";
+  /* a line without a price is a section heading only if it looks like one: short, not a title, address or table header */
+  var isHead=function(x){return x.length<=45&&!/прайс|ооо|ип |тел|адрес|г\.\s|наимен|цена|цены|стоим|ед\.?\s*изм|условия|менеджер|доставк|www|@|\d{1,2}\.\d{1,2}\.\d{2,4}/i.test(x)};
   t.split(/\r?\n/).forEach(function(line){
     var s=line.replace(/\t/g,"   ").replace(/\s{3,}/g," ¦ ").replace(/\s+/g," ").trim();if(!s)return;
     var numbered=/^\d+\s*[.)]\s*/.test(s);s=s.replace(/^\d+\s*[.)]\s*/,"");
     var re=/(?:от\s*|0т\s*)?\d+(?:[ \u00a0]\d{3})*(?:[.,]\d+)?/gi,m,cand=null;
-    while((m=re.exec(s))){var start=m.index,end=start+m[0].length,rest=s.slice(end),val=parseFloat(m[0].replace(/[^\d.,]/g,"").replace(",","."));
+    /* dates like 01.12.2026 are not prices */
+    var scan=s.replace(/\d{1,2}\.\d{1,2}\.\d{2,4}/g,function(x){return x.replace(/\d/g,"#")});
+    while((m=re.exec(scan))){var start=m.index,end=start+m[0].length,rest=s.slice(end),val=parseFloat(m[0].replace(/[^\d.,]/g,"").replace(",","."));
       var hasR=/^\s*(р|руб|₽|т\.?\s*р)/i.test(rest);
       if(rest.length<=30&&(hasR||(val>=10&&!/[а-яё]{5,}/i.test(rest))))cand={start:start}}
-    if(!cand){parent=s.replace(/\s*¦\s*/g," ").replace(/[\s:.—–-]+$/,"");return}
-    var w=s.slice(0,cand.start).replace(/(\s*¦\s*\d*\s*)+$/,"").replace(/[\s:.…—–\-¦]+$/,"").replace(/\s*¦\s*/g," ").trim(),p=s.slice(cand.start).replace(/\s*¦\s*/g," ").trim();
+    if(!cand){var hd=s.replace(/\s*¦\s*/g," ").replace(/[\s:.—–-]+$/,"");parent=isHead(hd)?hd:"";return}
+    var w0=s.slice(0,cand.start).replace(/(\s*¦\s*\d*\s*)+$/,"").replace(/[\s:.…—–\-¦]+$/,""),unit="";
+    /* «Кирпич М150 ¦ шт ¦ 18,50» copied from a table: the last cell before the price is the unit */
+    var segs=w0.split(/\s*¦\s*/);if(segs.length>1&&UNIT_RE.test(segs[segs.length-1].trim())){unit=segs.pop().trim();w0=segs.join(" ¦ ")}
+    var w=w0.replace(/\s*¦\s*/g," ").replace(/^[-–—•*·]+\s*/,"").trim(),p=s.slice(cand.start).replace(/\s*¦\s*/g," ").trim();
     if(!w){return}
-    if(numbered){parent="";lastNum=w}else if(parent){w=parent+": "+w}else if(lastNum&&/^[а-яё]/i.test(w)){w=lastNum+": "+w}
-    out.push({work:w,unit:"",price:p,on:true});
+    if(numbered){parent="";if(!flat)lastNum=w}else if(parent){w=parent+": "+w}else if(!flat&&lastNum&&/^[а-яё]/i.test(w)){w=lastNum+": "+w}
+    out.push({work:w,unit:unit,price:p,on:true});
   });
   return out;
 }
@@ -900,11 +980,14 @@ function cmpHtml(){
 
 /* ---------- panel ---------- */
 function openPanel(title,body,foot,ctx){
-  S.ctx=ctx||{};
+  ctx=ctx||{};
+  if(S.nav&&!ctx.back){ctx.back=S.nav;foot='<button type="button" class="btn" data-act="pback">← Назад</button>'+foot}
+  S.nav=null;S.ctx=ctx;
   $("panel").innerHTML='<form id="pForm" style="display:contents" novalidate><div class="p-head"><h2>'+esc(title)+'</h2><button type="button" class="btn ghost" data-act="close" aria-label="Закрыть">Закрыть</button></div><div class="p-body">'+body+'</div><div class="p-foot">'+foot+"</div></form>";
+  $("pForm").addEventListener("input",function(){if(S.ctx===ctx)ctx.dirty=true});
   $("scrim").hidden=false;var f=$("panel").querySelector("input,textarea,select");if(f&&!ctx.nofocus)f.focus();
 }
-function closePanel(){$("scrim").hidden=true;$("panel").innerHTML="";S.ctx=null}
+function closePanel(){$("scrim").hidden=true;$("panel").innerHTML="";S.ctx=null;S.nav=null}
 
 function todayISO(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function dRu(iso){return iso?new Date(iso+"T00:00:00").toLocaleDateString("ru-RU"):""}
@@ -912,8 +995,8 @@ function histHtml(p){var h=(p.hist||[]).slice(),rows=[],to=p.date||"";
   rows.push('<div class="ph-i cur"><b>'+esc(priceText(p))+'</b><span>'+(p.date?"с "+dRu(p.date):"действует сейчас")+"</span></div>");
   for(var i=h.length-1;i>=0;i--){var x=h[i];rows.push('<div class="ph-i"><span class="ph-p">'+esc(priceText(x))+'</span><span>'+(x.date?"с "+dRu(x.date):"")+(to?(x.date?" по ":"до ")+dRu(to):"")+"</span></div>");to=x.date||""}
   return rows.join("")}
-function priceRowHtml(p){var w=p.work||"",n=p.note||"",hn=(p.hist||[]).length;return '<div class="price-row" data-key="'+esc(nkey(w))+'"><div class="pw-cell">'+(w?'<div class="pw-text">'+esc(w)+'</div><input type="hidden" name="pw" value="'+esc(w)+'">':'<input class="inp" name="pw" placeholder="Название работы">')+
-  '<div class="pw-meta">'+(p.date?'<span>с '+esc(dRu(p.date))+"</span>":"")+(hn?'<button type="button" class="pn-tog" data-act="phist">история ('+hn+")</button>":"")+'<button type="button" class="pn-tog" data-act="pnote">'+(n?"Что входит ▾":"+ что входит")+'</button></div></div><input class="inp" name="pu" placeholder="ед." value="'+esc(p.unit||"")+'"><input class="inp" name="pp" placeholder="Цена" value="'+esc(p.price||"")+'"><button type="button" class="btn ghost" data-act="delprice" aria-label="Удалить расценку">×</button>'+
+function priceRowHtml(p){var w=p.work||"",n=p.note||"",hn=(p.hist||[]).length,others=w?quotesFor(w).filter(function(q){return q.c.id!==S.curC}).length:0;return '<div class="price-row" data-key="'+esc(nkey(w))+'"><div class="pw-cell">'+(w?'<div class="pw-text"><button type="button" class="jump" data-act="wjump" data-w="'+esc(w)+'" title="Кто ещё делает эту работу и почём">'+esc(w)+'</button></div><input type="hidden" name="pw" value="'+esc(w)+'">':'<input class="inp" name="pw" placeholder="Название работы">')+
+  '<div class="pw-meta">'+(others?'<button type="button" class="pn-tog" data-act="wjump" data-w="'+esc(w)+'">делают ещё '+others+"</button>":"")+(p.date?'<span>с '+esc(dRu(p.date))+"</span>":"")+(hn?'<button type="button" class="pn-tog" data-act="phist">история ('+hn+")</button>":"")+'<button type="button" class="pn-tog" data-act="pnote">'+(n?"Что входит ▾":"+ что входит")+'</button></div></div><input class="inp" name="pu" placeholder="ед." value="'+esc(p.unit||"")+'"><input class="inp" name="pp" placeholder="Цена" value="'+esc(p.price||"")+'"><button type="button" class="btn ghost" data-act="delprice" aria-label="Удалить расценку">×</button>'+
   '<textarea class="inp pn" name="pn" rows="2" placeholder="Что входит в работу, как работает, условия"'+(n?"":" hidden")+'>'+esc(n)+'</textarea>'+(hn?'<div class="ph" hidden>'+histHtml(p)+"</div>":"")+'</div>'}
 function pickerHtml(){
   var have={};$("fPrices").querySelectorAll("[name=pw]").forEach(function(x){have[x.value]=1});
@@ -923,13 +1006,32 @@ function pickerHtml(){
       return "<details><summary>"+esc(sec.title)+"<small>"+sec.rows.length+"</small></summary>"+sec.rows.map(function(r){
         return '<button type="button" class="pk-item" data-act="pickwork" data-w="'+esc(r.work)+'"'+(have[r.work]?" disabled":"")+">"+esc(r.work)+(r.unit?"<small>"+esc(r.unit)+"</small>":"")+"</button>"}).join("")+"</details>"}).join("")+"</details>"}).join("")+"</div>";
 }
+/* one work: who does it and for how much, cheapest first */
+function openWork(work){
+  var name=canonName(work),k=ck(work),qs=quotesFor(work);
+  var refs=[];S.rates.forEach(function(sh){sh.sections.forEach(function(sec){sec.rows.forEach(function(r){if(ck(r.work)===k)refs.push({sh:sh,sec:sec,r:r})})})});
+  var units={};qs.forEach(function(q){units[unitKey(q.p)]=1});var same=Object.keys(units).length<=1;
+  qs.sort(function(a,b){var x=firstNum(a.p.price),y=firstNum(b.p.price);return (x==null?1e15:x)-(y==null?1e15:y)});
+  var body=(refs.length?'<div class="field"><span>Наш справочник расценок</span>'+refs.map(function(x){var vs=x.sh.cols.map(function(c,ci){var v=(x.r.p||[])[ci];return v===""||v==null?"":c+": "+v}).filter(Boolean).join(" · ");
+      return '<div class="quote"><span>'+esc(x.sh.title)+' <span class="r-sub">'+esc(x.sec.title)+"</span></span><span>"+esc(vs||"—")+(x.r.unit?' <span class="r-sub">за '+esc(x.r.unit)+"</span>":"")+"</span></div>"}).join("")+"</div>":"")+
+    '<div class="field"><span>Кто делает эту работу'+(qs.length>1?", от дешёвой цены к дорогой":"")+" · "+qs.length+"</span>"+
+    (qs.length?qs.map(function(q,i){var c=q.c,stt=c.status||"new",ph=(c.phones||[])[0];
+      return '<div class="mq"><div><span class="mq-rank'+(i===0&&same&&qs.length>1&&firstNum(q.p.price)!=null?" top":"")+'">'+(i+1)+'</span><button type="button" class="linkish" data-act="open" data-id="'+esc(c.id)+'">'+esc(c.name)+'</button> <span class="st '+esc(stt)+'">'+STATUS[stt]+"</span>"+
+        '<div class="r-sub" style="margin-left:26px">'+(ph?'<button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(ph)+'">'+fmtPhone(ph)+"</button>":"телефон не указан")+(c.city?" · "+esc(c.city):"")+(c.rating?" · оценка "+c.rating:"")+"</div>"+
+        (nkey(q.p.work)!==nkey(name)?'<div class="mq-n" style="margin-left:26px">у него записано: «'+esc(q.p.work)+"»</div>":"")+
+        (q.p.note?'<div class="mq-n" style="margin-left:26px">'+esc(q.p.note)+"</div>":"")+
+        '</div><div class="qcell"><div class="pc">'+esc(priceText(q.p)||"—")+"</div>"+(q.p.date?'<div class="pd">с '+esc(dRu(q.p.date))+"</div>":"")+"</div></div>"}).join(""):'<p class="hint">Пока никто из подрядчиков не указал цену на эту работу.</p>')+
+    (qs.length>1&&!same?'<p class="hint">Единицы измерения или формат цены у подрядчиков разные, поэтому самая низкая цена не отмечена. Сравнивайте внимательно.</p>':"")+"</div>";
+  openPanel(name,body,'<span></span>'+(qs.length>1?'<button type="button" class="btn primary" data-act="wcmp">Сравнить в таблице</button>':""),
+    {nofocus:true,self:function(){openWork(work)},wids:qs.map(function(q){return q.c.id}),wname:name,submit:function(){}});
+}
 function openContractor(id){
-  var c=id?S.list.filter(function(x){return x.id===id})[0]:null;if(id&&!c)return;
+  var c=id?S.list.filter(function(x){return x.id===id})[0]:null;if(id&&!c)return;S.curC=id||"";
   var d=c||{name:"",spec:"",cats:catById(S.cat)?[S.cat]:[],city:"",phones:[],form:"",vat:"",crew:"",rating:0,status:"new",objects:"",note:"",prices:[]};
   var cats=STAGES.map(function(st){if(!stageOk(st.id))return "";var cs=S.cats.filter(function(k){return k.stage===st.id});if(!cs.length)return "";
     return '<div class="cat-g"><h4><i class="dot" style="background:var(--'+st.id+')"></i>'+esc(st.name)+'</h4><div class="chips">'+cs.map(function(k){return '<label class="tog"><input type="checkbox" name="cat" value="'+esc(k.id)+'"'+((d.cats||[]).indexOf(k.id)>=0?" checked":"")+"><span>"+esc(k.name)+"</span></label>"}).join("")+"</div></div>"}).join("");
   cats+=(d.cats||[]).filter(function(k){var x=catById(k);return x&&!stageOk(x.stage)}).map(function(k){return '<input type="checkbox" name="cat" value="'+esc(k)+'" checked hidden>'}).join("");
-  var cities=[];S.list.forEach(function(x){if(x.city&&cities.indexOf(x.city)<0)cities.push(x.city)});
+  var cities=cityList(S.list);
   var links=(d.phones||[]).map(function(p){return '<div class="phone mono">'+fmtPhone(p)+' <button type="button" class="copy" data-act="copy" data-v="'+fmtPhone(p)+'">Копировать</button> <a class="copy" target="_blank" rel="noopener" href="https://wa.me/'+p+'">WhatsApp</a> <a class="copy" target="_blank" rel="noopener" href="https://t.me/+'+p+'">Telegram</a></div>'}).join("");
   var body=(links?'<div style="display:flex;flex-direction:column;gap:6px">'+links+"</div>":"")+
     '<label class="field"><span>Как записан</span><input class="inp" id="fName" required value="'+esc(d.name)+'" placeholder="Николай кровельщик"></label>'+
@@ -953,13 +1055,13 @@ function openContractor(id){
       '<div class="price-head" '+((d.prices||[]).length?"":"hidden")+'><span>Работа</span><span>Ед.</span><span>Цена</span><span></span></div><div id="fPrices" style="display:flex;flex-direction:column;gap:6px">'+(d.prices||[]).map(priceRowHtml).join("")+'</div></div>'+
     '<div id="fWarn"></div>';
   var foot=(c?'<button type="button" class="btn danger" data-act="del">Удалить</button>':"<span></span>")+'<button class="btn primary" id="pSave">Сохранить</button>';
-  openPanel(c?c.name:(pmode()?"Новый партнёр":"Новый подрядчик"),body,foot,{nofocus:!!c,dupOk:false,delArmed:false,id:id,submit:async function(){
-    var name=$("fName").value.trim();if(!name){$("fName").focus();return}
+  openPanel(c?c.name:(pmode()?"Новый партнёр":"Новый подрядчик"),body,foot,{nofocus:!!c,dupOk:false,delArmed:false,id:id,self:c?function(){openContractor(id)}:null,submit:async function(){
+    var name=$("fName").value.trim();if(!name){showWarn("Впишите, как записан подрядчик, например «Николай кровельщик».");$("fName").focus();return}
     var phones=parsePhones($("fPhones").value);
     var raw=$("fPhones").value.trim();
-    if(raw&&!phones.length){$("fWarn").innerHTML='<div class="warnbox">Не удалось разобрать номер телефона. Проверьте его.</div>';return}
+    if(raw&&!phones.length){showWarn("Не удалось разобрать номер телефона. Проверьте его.");return}
     if(!S.ctx.dupOk){var dup=S.list.filter(function(x){return x.id!==id&&(x.phones||[]).some(function(p){return phones.indexOf(p)>=0})});
-      if(dup.length){S.ctx.dupOk=true;$("fWarn").innerHTML='<div class="warnbox">Такой номер уже есть у: '+esc(dup.map(function(x){return x.name}).join(", "))+". Нажмите «Сохранить» ещё раз, если это не ошибка.</div>";return}}
+      if(dup.length){S.ctx.dupOk=true;showWarn("Такой номер уже есть у: "+dup.map(function(x){return "<b>"+esc(x.name)+"</b>"}).join(", ")+". Если это другой человек, нажмите «Сохранить» ещё раз.");$("pSave").textContent="Всё равно сохранить";return}}
     var prev={};((c&&c.prices)||[]).forEach(function(q){prev[nkey(q.work)]=q});var nd=($("fPDate")&&$("fPDate").value)||todayISO(),changed=0;
     var prices=[];$("fPrices").querySelectorAll(".price-row").forEach(function(r){var w=r.querySelector('[name=pw]').value.trim(),p=r.querySelector('[name=pp]').value.trim(),u=r.querySelector('[name=pu]').value.trim(),nn=r.querySelector('[name=pn]').value.trim();if(w||p){var o={work:w,price:p};if(u)o.unit=u;if(nn)o.note=nn;
       var q=prev[nkey(w)];
@@ -968,7 +1070,7 @@ function openContractor(id){
         else{o.date=nd;o.hist=(q.hist||[]).concat([{price:q.price||"",unit:q.unit||"",date:q.date||""}]).slice(-50);changed++}}
       else o.date=nd;
       prices.push(o)}});
-    var o={name:name,spec:$("fSpec").value.trim(),cats:Array.from($("panel").querySelectorAll('[name=cat]:checked')).map(function(x){return x.value}),city:$("fCity").value.trim(),phones:phones,
+    var o={name:name,spec:$("fSpec").value.trim(),cats:Array.from($("panel").querySelectorAll('[name=cat]:checked')).map(function(x){return x.value}),city:fixCity($("fCity").value),phones:phones,
       form:$("fForm").value,vat:$("fVat").value,crew:$("fCrew").value.trim(),rating:+$("fRating").dataset.v||0,status:$("fStatus").value,objects:$("fObjects").value.trim(),note:$("fNote").value.trim(),prices:prices,
       created:(c&&c.created)||Date.now(),updated:Date.now()};
     $("pSave").disabled=true;
@@ -1043,6 +1145,29 @@ function openFileImport(list){
         closePanel();toast("Добавлено: "+add.length+(merge.length?", дополнено: "+merge.length:""))}
       catch(e){$("pSave").disabled=false;toast(failMsg(e))}}});
 }
+/* one contact per line; a line may hold several numbers (one person) or several «name number» pairs; the number may stand before the name */
+function parseContactList(text){
+  var items=[],re=/\+?\d[\d\s()\-]{8,}\d/g,clean=function(s){return String(s||"").replace(/\s+/g," ").replace(/^[\s,;:.\-–—]+|[\s,;:.\-–—]+$/g,"").trim()};
+  String(text||"").split(/\r?\n/).forEach(function(line){
+    if(!line.trim())return;
+    var segs=[],m,last=0;re.lastIndex=0;
+    while((m=re.exec(line))){var d=normPhone(m[0]),st=m.index;
+      if(d.length>11){var dg=m[0].replace(/\D/g,""),keep=/^[78]/.test(dg.slice(-11))?11:10,cut=dg.length-keep,k=0;while(cut>0&&k<m[0].length){if(/\d/.test(m[0][k]))cut--;k++}st=m.index+k;d=normPhone(dg.slice(-keep))}
+      if(d.length<10||d.length>11)continue;segs.push({before:line.slice(last,st),phone:d});last=re.lastIndex}
+    var tail=clean(line.slice(last));
+    if(!segs.length){var nm=clean(line);if(nm)items.push({name:nm,phones:[]});return}
+    var lineItems=[];
+    if(!clean(segs[0].before)){/* «номер имя»: the name follows its number */
+      var pend=[];segs.forEach(function(s,i){if(pend.indexOf(s.phone)<0)pend.push(s.phone);var nm=clean(i+1<segs.length?segs[i+1].before:tail);if(nm){lineItems.push({name:nm,phones:pend});pend=[]}});
+      if(pend.length){if(lineItems.length)lineItems[lineItems.length-1].phones=lineItems[lineItems.length-1].phones.concat(pend);else lineItems.push({name:"",phones:pend})}
+      lineItems.forEach(function(it){if(!it.name)it.name="Без имени";items.push(it)});return}
+    segs.forEach(function(s,i){var b=clean(s.before);
+      if(!b&&lineItems.length){var li=lineItems[lineItems.length-1];if(li.phones.indexOf(s.phone)<0)li.phones.push(s.phone);return}
+      lineItems.push({name:b,phones:[s.phone]})});
+    if(tail){if(!lineItems[0].name)lineItems[0].name=tail;else{var lt=lineItems[lineItems.length-1];lt.name=clean(lt.name+" "+tail)}}
+    lineItems.forEach(function(it){if(!it.name)it.name="Без имени";items.push(it)})});
+  return items;
+}
 function openImport(){
   var opts='<option value="">Не указывать</option>'+S.cats.map(function(k){return '<option value="'+esc(k.id)+'"'+(S.cat===k.id?" selected":"")+">"+esc(k.name)+"</option>"}).join("");
   openPanel("Вставить списком",
@@ -1054,19 +1179,15 @@ function openImport(){
     {stage:0,items:[],submit:async function(){
       var ctx=S.ctx;
       if(ctx.stage===0){
-        var text=$("iText").value,items=[],re=/\+?\d[\d\s()\-]{8,}\d/g,m,last=0,parts=[];
-        while((m=re.exec(text))){parts.push({before:text.slice(last,m.index),phone:m[0]});last=re.lastIndex}
-        var tail=text.slice(last);
-        parts.forEach(function(p,i){var nameB=p.before.replace(/[\n,;]+/g," ").replace(/^[\s\-–—:.]+|[\s\-–—:.]+$/g,"").trim();
-          var d=normPhone(p.phone);
-          if(!nameB&&items.length&&d.length>=10){items[items.length-1].phones.push(d);return}
-          if(!nameB){var after=(parts[i+1]?parts[i+1].before:tail).split(/[\n,;]/)[0].replace(/^[\s\-–—:.]+|[\s\-–—:.]+$/g,"").trim();nameB=after;if(parts[i+1])parts[i+1].before=parts[i+1].before.replace(after,"");}
-          items.push({name:nameB||"Без имени",phones:[d]})});
-        if(!items.length){$("iPrev").innerHTML='<div class="warnbox">Не нашла ни одного номера телефона.</div>';return}
-        var have={};S.list.forEach(function(x){(x.phones||[]).forEach(function(p){have[p]=x.name})});
-        items.forEach(function(it){it.dup=it.phones.map(function(p){return have[p]}).filter(Boolean)[0]||""});
+        var items=parseContactList($("iText").value);
+        if(!items.length){$("iPrev").innerHTML='<div class="warnbox">Список пустой.</div>';return}
+        var have={},haveN={};S.list.forEach(function(x){(x.phones||[]).forEach(function(p){have[p]=x.name});haveN[norm(x.name).trim()]=x.name});
+        items.forEach(function(it){it.dup=it.phones.map(function(p){return have[p]}).filter(Boolean)[0]||(!it.phones.length&&haveN[norm(it.name).trim()])||""});
         ctx.items=items.filter(function(it){return !it.dup});ctx.stage=1;
-        $("iPrev").innerHTML='<div class="field"><span>Будет добавлено: '+ctx.items.length+"</span>"+items.map(function(it){return '<div class="quote"><span>'+esc(it.name)+(it.dup?' <span class="r-sub">уже есть: '+esc(it.dup)+", пропущу</span>":"")+'</span><span class="mono">'+it.phones.map(fmtPhone).join(", ")+"</span></div>"}).join("")+"</div>";
+        var noPh=ctx.items.filter(function(it){return !it.phones.length}).length;
+        $("iPrev").innerHTML='<div class="field"><span>Будет добавлено: '+ctx.items.length+"</span>"+items.map(function(it){return '<div class="quote"><span>'+esc(it.name)+(it.dup?' <span class="r-sub">уже есть в реестре: '+esc(it.dup)+", пропущу</span>":"")+'</span><span class="mono">'+(it.phones.length?it.phones.map(fmtPhone).join(", "):'<span class="r-sub">без номера</span>')+"</span></div>"}).join("")+"</div>"+
+          (noPh?'<p class="hint">Без номера: '+noPh+". Их тоже можно добавить, номер впишете потом в карточке. Если строка разбилась неправильно, поправьте текст и нажмите «Проверить список» ещё раз.</p>":'<p class="hint">Если строка разбилась неправильно, поправьте текст и нажмите «Проверить список» ещё раз.</p>');
+        $("iText").oninput=function(){ctx.stage=0;$("pSave").textContent="Проверить список";$("pSave").disabled=false};
         $("pSave").textContent="Добавить "+ctx.items.length;$("pSave").disabled=!ctx.items.length;return}
       $("pSave").disabled=true;var cat=$("iCat").value,n=0;
       try{await mutate(function(d){ctx.items.forEach(function(it){d.contractors[newId()]={name:it.name,spec:"",cats:cat?[cat]:[],city:"",phones:it.phones,form:"",vat:"",crew:"",rating:0,status:"new",objects:"",note:"",prices:[],created:Date.now(),updated:Date.now()};n++})});
@@ -1144,7 +1265,8 @@ function money(n){return Number(n).toLocaleString("ru-RU",{maximumFractionDigits
 function parseMoney(v){v=String(v||"").replace(/\s|₽|руб\.?/gi,"").replace(",",".");if(!v)return null;var n=Number(v);return isFinite(n)&&n>0?Math.round(n*100)/100:NaN}
 function pText(p){return p.amount!=null?money(p.amount):(String(p.raw||"").split("\n")[0]||"—")}
 function pDate(p){return p.date?new Date(p.date+"T00:00:00").toLocaleDateString("ru-RU"):(p.archive?"архив":"—")}
-function pTime(p){return p.date?Date.parse(p.date+"T00:00:00"):(p.created||0)}
+/* an archive price without a date is older than any dated one, even if it was imported today */
+function pTime(p){return p.date?Date.parse(p.date+"T00:00:00"):p.archive?0:(p.created||0)}
 function matLabel(m){return m?m.name+(m.spec?", "+m.spec:""):"Материал удалён"}
 function byTime(a,b){return pTime(b)-pTime(a)||(b.created||0)-(a.created||0)}
 /* latest price of each supplier for each payment type: what to compare */
@@ -1176,7 +1298,7 @@ function spRowHtml(r){
   var note=r.note!=null?r.note:((last&&last.raw)||"");
   var otherTxt=r.other?pText(r.other):"",ph=r.other&&r.other.amount!=null?moneyIn(r.other.amount):"—";
   return '<div class="sp-row" data-mat="'+esc(r.mat||"")+'"'+(r.isNew?' data-new="1" data-name="'+esc(r.name)+'" data-unit="'+esc(r.unit||"")+'"':"")+' data-oc="'+esc(oc)+'" data-ov="'+esc(ov)+'" data-onote="'+esc(note)+'">'+
-    '<div class="sp-name"><div>'+esc(r.isNew?r.name:matLabel(m))+(r.isNew?' <span class="sp-tag">'+(r.mat?"уже есть в материалах":"новый материал")+"</span>":"")+'</div>'+
+    '<div class="sp-name"><div>'+(!r.isNew&&r.mat?'<button type="button" class="jump" data-act="mjump" data-id="'+esc(r.mat)+'" title="Открыть материал и сравнить поставщиков">'+esc(matLabel(m))+"</button>"+(function(){var n=(S._msc||{})[r.mat]||0;return n>1?' <span class="r-sub">· есть ещё у '+(n-1)+" "+plural(n-1,"поставщика","поставщиков","поставщиков")+"</span>":""})():esc(r.isNew?r.name:matLabel(m)))+(r.isNew?' <span class="sp-tag">'+(r.mat?"уже есть в материалах":"новый материал")+"</span>":"")+'</div>'+
     '<div class="pw-meta">'+(last&&last.date?"<span>с "+esc(dRu(last.date))+"</span>":(last&&last.archive?"<span>архив</span>":""))+(otherTxt&&!r.isNew?'<span class="sp-oth">цена '+esc(otherTxt)+(r.other.payment?" ("+esc(r.other.payment)+")":"")+" — впишите её в нужную колонку при изменении</span>":"")+
       (older.length?'<button type="button" class="pn-tog" data-act="sphist">история ('+older.length+")</button>":"")+'<button type="button" class="pn-tog" data-act="spnote">'+(note?"Примечание ▾":"+ примечание")+"</button></div></div>"+
     '<span class="sp-unit">'+esc(r.isNew?(r.unit||""):(m.unit||""))+'</span>'+
@@ -1187,9 +1309,10 @@ function spRowHtml(r){
     (older.length?'<div class="ph" hidden>'+older.map(function(p){return priceLine(p,false)}).join("")+"</div>":"")+"</div>";
 }
 function supPriceBox(id){
-  var rows=supRows(id);
+  var rows=supRows(id),seen={};S._msc={};S.prs.forEach(function(p){var k=p.mat+"|"+p.sup;if(!seen[k]&&S.supIx[p.sup]){seen[k]=1;S._msc[p.mat]=(S._msc[p.mat]||0)+1}});
   return '<div class="field price-box"><span>Прайс поставщика · <b id="spCount">'+rows.length+'</b></span>'+
-    '<div class="btnrow"><button type="button" class="btn small primary" data-act="sxl">Загрузить из Excel</button><button type="button" class="btn small" data-act="spdf">Загрузить PDF</button><button type="button" class="btn small" data-act="spaste">Вставить текстом</button><button type="button" class="btn small" data-act="addprice" data-sup="'+esc(id)+'">Добавить цену</button></div>'+
+    '<div class="btnrow"><button type="button" class="btn small primary" data-act="sxl">Загрузить из Excel</button><button type="button" class="btn small" data-act="spdf">Загрузить PDF</button><button type="button" class="btn small" data-act="spaste">Вставить текстом</button>'+(id?'<button type="button" class="btn small" data-act="addprice" data-sup="'+esc(id)+'">Добавить одну цену</button>':"")+'</div>'+
+    '<p class="hint">Новые материалы из прайса автоматически попадают в общий список материалов, в выбранную категорию.'+(rows.length?" Нажмите на материал, чтобы увидеть, у кого ещё он есть и почём.":"")+'</p>'+
     '<div id="spImport" class="imp-box" hidden></div>'+
     (rows.length?'<label class="pdate">Изменённые и новые цены действуют с <input class="inp" type="date" id="sPDate" value="'+todayISO()+'"></label>':'<p class="hint">Прайса пока нет. Загрузите файл, который прислал поставщик: Excel, PDF или текст.</p><label class="pdate" hidden>Цены действуют с <input class="inp" type="date" id="sPDate" value="'+todayISO()+'"></label>')+
     '<div class="sp-head"'+(rows.length?"":" hidden")+'><span>Материал</span><span>Ед.</span><span>Наличные, ₽</span><span>С НДС, ₽</span><span></span></div>'+
@@ -1201,42 +1324,69 @@ function spSheetUI(){
   var colName=function(j){var head=I.g.start>0?String((rows[I.g.start-1]||[])[j]||"").trim():"";var smp="";for(var i=I.g.start;i<rows.length&&!smp;i++){smp=String(rows[i][j]||"").trim()}return String.fromCharCode(65+(j%26))+(j>=26?String(Math.floor(j/26)):"")+(head?": "+head:smp?": "+smp:"")};
   var sel=function(key,label,none){var h='<label class="field"><span>'+label+'</span><select class="inp" data-act="spcol" data-key="'+key+'">'+(none?'<option value="-1">нет</option>':"");for(var j=0;j<n;j++)h+='<option value="'+j+'"'+(I.g[key]===j?" selected":"")+">"+esc(colName(j).slice(0,40))+"</option>";return h+"</select></label>"};
   return (I.sheets.length>1?'<label class="field"><span>Лист</span><select class="inp" data-act="spsheet">'+I.sheets.map(function(s,i){return '<option value="'+i+'"'+(i===I.si?" selected":"")+">"+esc(s)+"</option>"}).join("")+"</select></label>":"")+
-    '<div class="grid2">'+sel("work","Колонка с материалом")+sel("unit","Колонка с ед. изм.",true)+sel("price","Колонка с ценой наличными",true)+sel("vat","Колонка с ценой с НДС",true)+sel("note","Колонка с примечанием",true)+'</div>'+
+    '<div class="grid2">'+sel("work","Колонка с материалом")+sel("spec","Колонка с размером или маркой",true)+sel("unit","Колонка с ед. изм.",true)+sel("price","Колонка с ценой наличными",true)+sel("vat","Колонка с ценой с НДС",true)+sel("note","Колонка с примечанием",true)+'</div>'+
     '<label class="check"><input type="checkbox" data-act="spsec"'+(I.sec?" checked":"")+'> Добавлять к названию раздел прайса (например «Труба квадратная: 20×20»)</label>'+spPreview(spRowsFromSheet());
 }
 function spRowsFromSheet(){
   var I=S.ctx.sxl,g=I.g,out=[],sec="",cell=function(r,k){return k>=0?String(r[k]==null?"":r[k]).replace(/\s+/g," ").trim():""};
-  for(var i=g.start;i<I.rows.length;i++){var r=I.rows[i],w=cell(r,g.work),u=cell(r,g.unit),c=cell(r,g.price),v=cell(r,g.vat),nt=cell(r,g.note);
+  /* a price cell has digits and almost no words: «62 500,00», «105,50 р.», «от 900»; «Цена за м3» is a header */
+  var isP=function(s){return /\d/.test(s)&&(s.replace(/руб|от|до|коп|ндс|м2|м3|шт|р\.?|₽/gi,"").match(/[а-яёa-z]/gi)||[]).length<=3};
+  for(var i=g.start;i<I.rows.length;i++){var r=I.rows[i],w=cell(r,g.work),u=cell(r,g.unit)||(g.unit<0&&g.unitTxt?g.unitTxt:""),c=cell(r,g.price),v=cell(r,g.vat),nt=cell(r,g.note),sp=g.spec>=0?cell(r,g.spec):"";
     if(!/[а-яёa-z]{2}/i.test(w))continue;
-    var hc=/\d/.test(c),hv=/\d/.test(v);
+    if(sp&&norm(w).indexOf(norm(sp))<0)w=w+", "+sp;
+    var hc=isP(c),hv=isP(v);if(!hc)c="";if(!hv)v="";
+    if(!hc&&!hv&&u===g.unitTxt&&!cell(r,g.unit))u="";
     if(!hc&&!hv&&!u){sec=w.replace(/[:\s]+$/,"");continue}
     out.push({name:I.sec&&sec?sec+": "+w:w,unit:u,cash:hc?numOf(c):null,vat:hv?numOf(v):null,note:nt,on:hc||hv});
   }
   return out;
 }
 function numOf(s){var m=String(s).replace(/\s/g,"").replace(/(\d),(\d)/g,"$1.$2").match(/\d+(?:\.\d+)?/);return m?Math.round(parseFloat(m[0])*100)/100:null}
-function spTextRows(t){return parsePriceText(t).map(function(x){var u=String(x.price).replace(/^(от\s*)?[\d\s.,]+/i,"").replace(/^\s*(р|руб|₽)\.?\s*/i,"").replace(/^\//,"").trim();return {name:x.work,unit:u,cash:numOf(x.price),vat:null,note:/^от/i.test(x.price)?"цена от":"",on:true}})}
+function spTextRows(t){
+  if(S.ctx)S.ctx.spVat=/с\s*ндс|ндс\s*включ/i.test(t)&&!/без\s*ндс/i.test(t);
+  return parsePriceText(t,true).map(function(x){var after=String(x.price).replace(/^(от\s*)?[\d\s.,]+/i,""),k=/^\s*(т\.?\s*р|тыс)/i.test(after)?1000:1;
+    var u=(x.unit||after.replace(/^\s*(т\.?\s*р|тыс\.?\s*(руб|р)?|рублей|руб|р|₽)\.?\s*/i,"").replace(/^\//,"").replace(/^за\s+/i,"")).trim().replace(/^м3$/i,"м³").replace(/^м2$/i,"м²");
+    var dlv=/^доставк/i.test(x.work),cv=numOf(x.price);if(cv!=null)cv=Math.round(cv*k*100)/100;
+    return {name:x.work,unit:u,cash:cv,vat:null,note:dlv?"это доставка, а не материал":/^от/i.test(x.price)?"цена от":"",on:!dlv}})}
 function spPreview(list){
   S.ctx.simp=list;var n=list.filter(function(x){return x.on}).length,ex=matIndex();
   if(S.ctx.sid)S.prs.forEach(function(p){if(p.sup===S.ctx.sid){var m=S.matIx[p.mat];if(m){ex[nkey(m.name)]=m.id;ex[nkey(matLabel(m))]=m.id}}});
-  list.forEach(function(x){x.mat=ex[nkey(x.name)]||""});
-  return '<div class="sp-cat"><span>Категория для новых материалов</span><input class="inp" id="spCat" list="spCatDl" value="'+esc(S.ctx.spCat||"")+'" placeholder="Например: Металлопрокат"><datalist id="spCatDl">'+S.mcats.map(function(c){return '<option value="'+esc(c)+'">'}).join("")+"</datalist></div>"+
-    '<div class="sp-type"><span>Цены в колонке «нал.» на самом деле:</span><label class="check"><input type="radio" name="spT" value="cash" checked> наличными / без НДС</label><label class="check"><input type="radio" name="spT" value="vat"> с НДС</label></div>'+
+  list.forEach(function(x){x.mat=ex[nkey(x.name)]||"";if(!x.mat&&x.sim===undefined){var sm=bestSimMat(x.name);x.sim=sm?sm.m.id:"";x.link=!!sm&&sm.s>=0.75}x.gcat=guessCat(x.name,x.sim)});
+  if(!list.length)return '<div class="warnbox">На этом листе не нашлось строк с ценами. Выберите другой лист или другие колонки выше.</div>';
+  var cnt={},dups=[];list.forEach(function(x){if(!x.on)return;var k=nkey(x.name);cnt[k]=(cnt[k]||0)+1;if(cnt[k]===2)dups.push(x.name)});
+  var gc={};list.forEach(function(x){if(x.on&&x.gcat)gc[x.gcat]=(gc[x.gcat]||0)+1});var gks=Object.keys(gc),topG=gks.length===1?gks[0]:"";
+  var sx0=S.ctx.sid&&S.supIx[S.ctx.sid],dc=S.ctx.spCat||(sx0&&(sx0.cats||[]).filter(function(c){return c!=="Без категории"})[0])||defCat()||topG||"";
+  return (dups.length?'<div class="warnbox">В прайсе есть одинаковые названия: '+dups.slice(0,5).map(function(d){return "«"+esc(d)+"»"}).join(", ")+'. Скорее всего, размер или марка записаны в соседней колонке: выберите её выше в «Колонка с размером или маркой» или допишите размер в названии, иначе цены перезапишут друг друга.</div>':"")+
+    '<div class="sp-cat"><span>Категория для новых материалов</span><input class="inp" id="spCat" list="spCatDl" value="'+esc(dc)+'" placeholder="Например: Металлопрокат">'+catDl("spCatDl")+"</div>"+
+    '<div class="sp-type"><span>Цены в колонке «нал.» на самом деле:</span><label class="check"><input type="radio" name="spT" value="cash"'+(S.ctx.spVat?"":" checked")+'> наличными / без НДС</label><label class="check"><input type="radio" name="spT" value="vat"'+(S.ctx.spVat?" checked":"")+'> с НДС</label>'+(S.ctx.spVat?'<span class="r-sub">в тексте написано «с НДС»</span>':"")+'</div>'+
     '<div class="imp-list">'+list.map(function(x,i){return '<div class="imp-row sp'+(x.on?"":" off")+'"><input type="checkbox" data-act="spchk" data-i="'+i+'"'+(x.on?" checked":"")+'>'+
       '<input class="inp" data-simp="name" data-i="'+i+'" value="'+esc(x.name)+'"><input class="inp" data-simp="unit" data-i="'+i+'" value="'+esc(x.unit)+'" placeholder="ед."><input class="inp" data-simp="cash" data-i="'+i+'" value="'+esc(moneyIn(x.cash))+'" placeholder="нал."><input class="inp" data-simp="vat" data-i="'+i+'" value="'+esc(moneyIn(x.vat))+'" placeholder="с НДС">'+
-      (x.mat?'<span class="sp-tag in">есть</span>':'<span></span>')+(x.note?'<textarea class="inp imp-note" data-simp="note" data-i="'+i+'" rows="2">'+esc(x.note)+"</textarea>":"")+"</div>"}).join("")+"</div>"+
+      (x.mat?'<span class="sp-tag in">есть</span>':'<span></span>')+
+      (!x.mat&&x.sim&&S.matIx[x.sim]?'<label class="check sp-sim"><input type="checkbox" data-act="splink" data-i="'+i+'"'+(x.link?" checked":"")+'> это «'+esc(matLabel(S.matIx[x.sim]))+'» из общего списка материалов</label>':
+       !x.mat&&x.gcat?'<span class="sp-sim r-sub">категория: '+esc(x.gcat)+"</span>":"")+(x.note?'<textarea class="inp imp-note" data-simp="note" data-i="'+i+'" rows="2">'+esc(x.note)+"</textarea>":"")+"</div>"}).join("")+"</div>"+
     '<div class="btnrow"><button type="button" class="btn primary small" data-act="spdo">Добавить в прайс: '+n+'</button><button type="button" class="btn small" data-act="spcancel">Отмена</button></div>';
 }
+/* the same material already in the common list, written a little differently («Арматура 8 мм А500С» ≈ «Арматура, 8 мм») */
+function matSim(a,b){var f=function(s){return String(s).replace(/(\d)\s*(сорт|с\.)/gi,"$2$1").replace(/[×*]/g,"х")};var A=toks(f(a)),B=toks(f(b));if(A.n!==B.n||!A.t.length||!B.t.length)return 0;
+  var inter=0;A.t.forEach(function(x){if(B.t.some(function(y){return y===x||(x.length>=3&&y.indexOf(x)===0)||(y.length>=3&&x.indexOf(y)===0)}))inter++});
+  var jac=inter/(A.t.length+B.t.length-inter);
+  /* «Доска обрезная 50×150» inside «Доска 50×150» counts only when both start with the same word */
+  return A.t[0]===B.t[0]?Math.max(jac,inter/Math.min(A.t.length,B.t.length)*0.9):jac}
+function bestSimMat(name){var b=null,bs=0;S.mats.forEach(function(m){if(/заполнить/i.test(m.spec||""))return;var s=Math.max(matSim(name,matLabel(m)),matSim(name,m.name+" "+(m.spec||"")));if(s>bs){bs=s;b=m}});return bs>=0.5?{m:b,s:bs}:null}
+/* category from the materials that start with the same word: «Арматура …» → Металлопрокат */
+function guessCat(name,sim){if(sim&&S.matIx[sim]&&mcatOf(S.matIx[sim]))return mcatOf(S.matIx[sim]);var w=nkey(name).split(" ")[0];if(!w||w.length<3)return "";var cnt={};S.mats.forEach(function(m){var c=mcatOf(m);if(c&&nkey(m.name).split(" ")[0]===w)cnt[c]=(cnt[c]||0)+1});return Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0]||""}
 function matIndex(){var ix={};S.mats.forEach(function(m){ix[nkey(matLabel(m))]=m.id;ix[nkey(m.name+" "+(m.spec||""))]=m.id;if(!m.spec)ix[nkey(m.name)]=m.id});return ix}
 function spApply(){
-  var asVat=(($("panel").querySelector("[name=spT]:checked")||{}).value==="vat"),cat=($("spCat")&&$("spCat").value.trim())||"";S.ctx.spCat=cat;
+  var asVat=(($("panel").querySelector("[name=spT]:checked")||{}).value==="vat"),cat=canonCat(($("spCat")&&$("spCat").value)||"");S.ctx.spCat=cat;
   var list=(S.ctx.simp||[]).filter(function(x){return x.on&&String(x.name).trim()}),box=$("spRows"),have={};
+  list.forEach(function(x){if(!x.mat&&x.link&&x.sim&&S.matIx[x.sim])x.mat=x.sim});
+  if(!cat&&list.some(function(x){return !x.mat&&!x.gcat})){var ci=$("spCat");ci.focus();ci.classList.add("bad");var wb=$("spImport").querySelector(".spcatwarn");if(!wb)ci.parentNode.insertAdjacentHTML("afterend",'<div class="warnbox spcatwarn">Укажите категорию для новых материалов, например «Металлопрокат» или «Пиломатериалы». Иначе материалы попадут в «Без категории» и их будет трудно найти.</div>');return}
   box.querySelectorAll(".sp-row").forEach(function(r){var k=r.dataset.mat||("n:"+nkey(r.dataset.name||""));have[k]=r});
   var add=0,upd=0;
   list.forEach(function(x){var c=x.cash==null||x.cash===""?null:numOf(x.cash),v=x.vat==null||x.vat===""?null:numOf(x.vat);if(asVat&&v==null){v=c;c=null}
-    var k=x.mat||("n:"+nkey(x.name)),r=have[k];
+    var k=x.mat||("n:"+nkey(x.name)),r=have[k];if(r&&r.__batch&&!x.mat)r=null;
     if(r){if(c!=null)r.querySelector("[name=sc]").value=moneyIn(c);if(v!=null)r.querySelector("[name=sv]").value=moneyIn(v);if(x.note){var ta=r.querySelector("[name=snote]");ta.value=x.note;ta.hidden=false}upd++}
-    else{box.insertAdjacentHTML("beforeend",spRowHtml({isNew:true,mat:x.mat,name:String(x.name).trim(),unit:x.unit,cash:c,vat:v,note:x.note||"",cat:cat}));box.lastElementChild.dataset.cat=cat;have[k]=box.lastElementChild;add++}});
+    else{var rc=x.mat?"":(x.gcat||cat);box.insertAdjacentHTML("beforeend",spRowHtml({isNew:true,mat:x.mat,name:String(x.name).trim(),unit:x.unit,cash:c,vat:v,note:x.note||"",cat:rc}));box.lastElementChild.dataset.cat=rc;box.lastElementChild.__batch=true;have[k]=box.lastElementChild;add++}});
   $("spImport").hidden=true;$("spImport").innerHTML="";S.ctx.simp=null;
   $("panel").querySelector(".sp-head").hidden=false;var pd=$("sPDate");if(pd)pd.parentNode.hidden=false;$("spCount").textContent=box.querySelectorAll(".sp-row").length;
   $("fWarn").innerHTML='<div class="warnbox">В прайс добавлено: '+add+(upd?", обновлено цен: "+upd:"")+'. Проверьте дату и нажмите «Сохранить» внизу.</div>';
@@ -1273,10 +1423,13 @@ function readSupExcel(file){
   var box=$("spImport");box.hidden=false;box.innerHTML='<p class="hint">Читаю файл…</p>';
   loadXLSX().then(function(){return file.arrayBuffer()}).then(function(buf){var wb=XLSX.read(buf,{type:"array"});
     var names=wb.SheetNames.filter(function(n){var ws=wb.Sheets[n];return ws&&ws["!ref"]});
-    S.ctx.sxl={wb:wb,sheets:names.length?names:wb.SheetNames,si:0,sec:false};spPickSheet(0)})
+    names=names.length?names:wb.SheetNames;
+    /* open the sheet that actually has prices: most rows with both a name and a number */
+    var bi=0,bs=-1;names.forEach(function(n,i){var rs=[];try{rs=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""})}catch(e){}var sc=0;rs.forEach(function(r){var t=false,d=false;r.forEach(function(x){x=String(x);if((x.match(/[а-яёa-z]/gi)||[]).length>=4)t=true;else if(/\d/.test(x))d=true});if(t&&d)sc++});if(sc>bs){bs=sc;bi=i}});
+    S.ctx.sxl={wb:wb,sheets:names,si:bi,sec:false};spPickSheet(bi)})
   .catch(function(){box.innerHTML='<div class="warnbox">Не удалось прочитать файл. Подходят таблицы Excel (.xlsx, .xls) и .csv.</div>'});
 }
-function spPickSheet(i){var I=S.ctx.sxl,ws=I.wb.Sheets[I.sheets[i]];I.si=i;
+function spPickSheet(i){var I=S.ctx.sxl,ws=I.wb.Sheets[I.sheets[i]];I.si=i;S.ctx.spVat=false;
   I.rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""}).map(function(r){return r.map(function(x){return String(x)})});
   var g=guessCols(I.rows);g.vat=-1;
   var st0=g.start,vs=-1;
@@ -1286,14 +1439,19 @@ function spPickSheet(i){var I=S.ctx.sxl,ws=I.wb.Sheets[I.sheets[i]];I.si=i;
       var sc=/с ндс|ндс\s*2\d|2[02]\s*%/.test(x)?3:/ндс/.test(x)&&!/без ндс/.test(x)?2:/безнал|б\/н/.test(x)?1:0;
       if(sc>vs&&sc>0){vs=sc;g.vat=j;hit=true}else if(/^нал|налич|без ндс/.test(x)){g.price=j;hit=true}});
     if(hit&&hr>=g.start)g.start=hr+1}
-  if(g.vat===g.price)g.vat=-1;I.g=g;$("spImport").innerHTML=spSheetUI()}
+  if(g.vat===g.price){var hx=norm((I.rows[g.start-1]||[])[g.price]||"");if(/нал|без ндс/.test(hx))g.vat=-1;else g.price=-1}
+  /* a column with sizes or grade goes next to the name, otherwise «Доска 50×150» and «Доска 25×150» become one material */
+  g.spec=-1;var hdr=(I.rows[g.start-1]||[]).map(function(x){return norm(x)});
+  hdr.forEach(function(x,j){if(g.spec<0&&j!==g.work&&j!==g.unit&&j!==g.price&&j!==g.vat&&/размер|характ|марка|сечени|толщин|диаметр|сорт|параметр|габарит/.test(x))g.spec=j});
+  if(g.unit<0){var ph=hdr[g.price>=0?g.price:g.vat]||"",um=ph.match(/за\s*(м3|м³|м2|м²|шт|тонн|т|кг|м\.?\s?п|п\.?\s?м|лист|меш|уп|м)(?![а-яёa-z])/);g.unitTxt=um?um[1].replace("м3","м³").replace("м2","м²"):""}
+  I.g=g;$("spImport").innerHTML=spSheetUI()}
 function openSupPaste(text){var box=$("spImport");box.hidden=false;S.ctx.sxl=null;
   box.innerHTML='<p class="hint">Вставьте прайс текстом: по одному материалу на строку, цена в конце строки. Текст с фото на телефоне: откройте фото и нажмите «Скопировать текст».</p><textarea class="inp" id="spText" style="min-height:200px">'+esc(text||"")+'</textarea><div class="btnrow"><button type="button" class="btn small" data-act="spparse">Разобрать</button><button type="button" class="btn small" data-act="spcancel">Отмена</button></div><div id="spRes"></div>';
   if(text)$("spRes").innerHTML=spPreview(spTextRows(text));}
 
 function openSupplier(id){
   var x=id?S.supIx[id]:null;if(id&&!x)return;
-  var d=x||{name:"",phones:[],cats:S.scat!=="all"&&S.scat!=="none"?[S.scat]:[],channels:[],note:""};
+  var d=x||{name:"",phones:[],cats:defCat()?[defCat()]:[],channels:[],note:""};
   var ps=x?S.prs.filter(function(p){return p.sup===id}).sort(function(a,b){return norm(matLabel(S.matIx[a.mat])).localeCompare(norm(matLabel(S.matIx[b.mat])),"ru")||byTime(a,b)}):[];
   var body=(x?'<div style="display:flex;flex-direction:column;gap:6px">'+phoneLinks(d.phones)+"</div>":"")+
     '<label class="field"><span>Название</span><input class="inp" id="fName" required value="'+esc(d.name)+'" placeholder="Металлобаза на Ростовском шоссе"></label>'+
@@ -1305,42 +1463,135 @@ function openSupplier(id){
     supPriceBox(id||"")+
     '<div id="fWarn"></div>';
   var foot=(x?'<button type="button" class="btn danger" data-act="del">Удалить</button>':"<span></span>")+'<button class="btn primary" id="pSave">Сохранить</button>';
-  openPanel(x?x.name:"Новый поставщик",body,foot,{sid:id||"",nofocus:!!x,dupOk:false,delArmed:false,sdel:x?async function(){await mutate(function(dd){var s=sup0(dd);delete s.suppliers[id];Object.keys(s.prices).forEach(function(k){if(s.prices[k].sup===id)delete s.prices[k]});slog(s,"Удалён поставщик",x.name)})}:null,submit:async function(){
-    var name=$("fName").value.trim();if(!name){$("fName").focus();return}
+  openPanel(x?x.name:"Новый поставщик",body,foot,{sid:id||"",nofocus:!!x,dupOk:false,delArmed:false,self:x?function(){openSupplier(id)}:null,sdel:x?async function(){await mutate(function(dd){var s=sup0(dd);delete s.suppliers[id];Object.keys(s.prices).forEach(function(k){if(s.prices[k].sup===id)delete s.prices[k]});slog(s,"Удалён поставщик",x.name)})}:null,submit:async function(){
+    var name=$("fName").value.trim();if(!name){showWarn("Впишите название поставщика.");$("fName").focus();return}
     var phones=parsePhones($("fPhones").value);
-    if($("fPhones").value.trim()&&!phones.length){$("fWarn").innerHTML='<div class="warnbox">Не удалось разобрать номер телефона. Проверьте его.</div>';return}
+    if($("fPhones").value.trim()&&!phones.length){showWarn("Не удалось разобрать номер телефона. Проверьте его.");return}
     if(!S.ctx.dupOk){var dup=S.sup.filter(function(y){return y.id!==id&&((y.phones||[]).some(function(p){return phones.indexOf(p)>=0})||norm(y.name)===norm(name))});
-      if(dup.length){S.ctx.dupOk=true;$("fWarn").innerHTML='<div class="warnbox">Похожий поставщик уже есть: '+esc(dup.map(function(y){return y.name}).join(", "))+". Нажмите «Сохранить» ещё раз, если это не ошибка.</div>";return}}
+      if(dup.length){S.ctx.dupOk=true;showWarn("Похожий поставщик уже есть: "+dup.map(function(y){return "<b>"+esc(y.name)+"</b>"}).join(", ")+". Если это другой поставщик, нажмите «Сохранить» ещё раз.");$("pSave").textContent="Всё равно сохранить";return}}
     var cats=Array.from($("panel").querySelectorAll("[name=scat]:checked")).map(function(i){return i.value}),nc=$("fNewCat").value.trim();
     if(nc){var ex=S.mcats.filter(function(c){return norm(c)===norm(nc)})[0];nc=ex||nc;if(cats.indexOf(nc)<0)cats.push(nc)}
     var o={name:name,phones:phones,channels:Array.from($("panel").querySelectorAll("[name=sch]:checked")).map(function(i){return i.value}),cats:cats,note:$("fNote").value.trim(),created:(x&&x.created)||Date.now(),updated:Date.now()};
-    var col=spCollect();if(col.bad){$("fWarn").innerHTML='<div class="warnbox">Цена у «'+esc(col.bad)+'» должна быть числом, например 18900 или 31994,66.</div>';return}
+    var col=spCollect();if(col.bad){showWarn("Цена у «"+esc(col.bad)+"» должна быть числом, например 18900 или 31994,66.");return}
+    col.ops.forEach(function(op){if(op.cat)op.cat=canonCat(op.cat);else if(!op.mat)op.cat=cats[0]||""});
     $("pSave").disabled=true;var nid=id||newId(),pn=0;
     try{await mutate(function(dd){var s=sup0(dd);if(s.suppliers[nid]&&s.suppliers[nid].files)o.files=s.suppliers[nid].files;s.suppliers[nid]=o;if(nc&&s.cats.indexOf(nc)<0)s.cats.push(nc);slog(s,x?"Изменён поставщик":"Добавлен поставщик",name);pn=spWrite(s,nid,col,name)});closePanel();toast(pn?"Сохранено, цен: "+pn:"Сохранено")}catch(e){$("pSave").disabled=false;toast(failMsg(e))}
   }});
 }
 
+function catDl(id){return '<datalist id="'+id+'">'+supCats().map(function(c){return '<option value="'+esc(c)+'">'}).join("")+"</datalist>"}
+function canonCat(c){c=String(c||"").trim().replace(/\s+/g," ");if(!c)return "";var ex=supCats().filter(function(k){return norm(k)===norm(c)})[0];return ex||c.charAt(0).toUpperCase()+c.slice(1)}
+function defCat(){return S.mcat&&S.mcat!=="all"&&S.mcat!=="none"?S.mcat:""}
+/* materials that look like the same thing written differently (same numbers, similar words) */
+function similarMats(name,spec,skip){var lab=name+(spec?", "+spec:"");if(!nkey(lab))return [];
+  return S.mats.filter(function(m){return m.id!==skip}).map(function(m){var a=simScore(lab,matLabel(m)),n=nkey(m.name)===nkey(name)?0.7:0;return {m:m,s:Math.max(a,n)}}).filter(function(x){return x.s>=0.5}).sort(function(a,b){return b.s-a.s}).slice(0,5).map(function(x){return x.m})}
+function matCompareHtml(id){
+  var cs=(priceMap()[id]||[]).slice(),key=function(c){var a=amt(c.cash);if(a==null&&c.other)a=amt(c.other);if(a==null)a=amt(c.vat);return a==null?1e15:a};
+  cs.sort(function(a,b){return key(a)-key(b)});var bc=bestIdx(cs,"cash"),bv=bestIdx(cs,"vat");
+  if(!cs.length)return '<p class="hint">Цен на этот материал пока нет. Нажмите «Добавить цену».</p>';
+  return cs.map(function(c,i){var x=S.supIx[c.sup]||{name:"Поставщик удалён"},ph=(x.phones||[])[0],note=c.last&&c.last.raw&&c.last.amount!=null?c.last.raw:"";
+    return '<div class="mq"><div><span class="mq-rank'+(i===0&&key(c)<1e15?" top":"")+'">'+(i+1)+'</span><button type="button" class="linkish" data-act="sopen" data-id="'+esc(c.sup)+'">'+esc(x.name)+"</button>"+
+      (ph?'<div class="r-sub" style="margin-left:26px"><button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(ph)+'">'+fmtPhone(ph)+"</button></div>":"")+(c.last&&c.last.delivery?'<div class="mq-n" style="margin-left:26px">доставка: '+esc(c.last.delivery)+"</div>":"")+(note?'<div class="mq-n clamp" style="margin-left:26px" title="'+esc(note)+'">'+esc(note.replace(/\s*\n+\s*/g," · ").replace(/(· )?-{2,}( ·)?/g," | "))+"</div>":"")+
+      '</div><div class="qcell">'+pCell(c,i===bc,i===bv)+"</div></div>"}).join("");
+}
 function openMaterial(id,cat){
   var x=id?S.matIx[id]:null;if(id&&!x)return;
-  var d=x||{cat:cat||(S.scat!=="all"&&S.scat!=="none"?S.scat:""),name:"",spec:"",unit:""};
-  var all=x?S.prs.filter(function(p){return p.mat===id}).sort(byTime):[],cur=latest(all),old=all.filter(function(p){return cur.indexOf(p)<0});
-  cur.sort(function(a,b){return (a.amount==null)-(b.amount==null)||(a.type===b.type?(a.amount||0)-(b.amount||0):a.type.localeCompare(b.type))});
-  var body='<div class="grid2"><label class="field"><span>Категория</span><input class="inp" id="mCat" list="mCatDl" value="'+esc(d.cat||"")+'" required><datalist id="mCatDl">'+S.mcats.map(function(c){return '<option value="'+esc(c)+'">'}).join("")+'</datalist></label><label class="field"><span>Ед. изм.</span><input class="inp" id="mUnit" value="'+esc(d.unit||"")+'" placeholder="м³, т, шт."></label></div>'+
+  var d=x||{cat:cat||defCat(),name:"",spec:"",unit:""};
+  var all=x?S.prs.filter(function(p){return p.mat===id}).sort(byTime):[];
+  var fields='<div class="grid2"><label class="field"><span>Категория</span><input class="inp" id="mCat" list="mCatDl" value="'+esc(mcatOf(d))+'" placeholder="Например: Бетон">'+catDl("mCatDl")+'</label><label class="field"><span>Ед. изм.</span><input class="inp" id="mUnit" value="'+esc(d.unit||"")+'" placeholder="м³, т, шт."></label></div>'+
     '<label class="field"><span>Материал</span><input class="inp" id="mName" required value="'+esc(d.name)+'" placeholder="Арматура"></label>'+
-    '<label class="field"><span>Характеристики</span><input class="inp" id="mSpec" value="'+esc(d.spec||"")+'" placeholder="12 мм, А500"></label>'+
-    (x?'<div class="field"><span>Актуальные цены ('+cur.length+')</span>'+(cur.length?cur.map(function(p){return priceLine(p,true)}).join(""):'<p class="hint">Цен пока нет.</p>')+'<div class="btnrow"><button type="button" class="btn small" data-act="addprice" data-mat="'+esc(id)+'">Добавить цену</button></div></div>'+
-      (old.length?'<details class="field"><summary class="hint" style="cursor:pointer">История цен ('+old.length+")</summary>"+old.map(function(p){return priceLine(p,true)}).join("")+"</details>":""):"");
+    '<label class="field"><span>Характеристики</span><input class="inp" id="mSpec" value="'+esc(d.spec||"")+'" placeholder="12 мм, А500"></label>';
+  var sims=x?similarMats(x.name,x.spec,id):[];
+  var body=x?('<p class="hint" style="margin-top:-6px">'+esc([mcatOf(x)||"Без категории",x.unit?"за "+x.unit:""].filter(Boolean).join(" · "))+"</p>"+
+      '<div class="field"><span>Цены поставщиков, от дешёвой к дорогой</span>'+matCompareHtml(id)+'<div class="btnrow" style="margin-top:6px"><button type="button" class="btn small primary" data-act="addprice" data-mat="'+esc(id)+'">Добавить цену</button>'+(all.length?'<button type="button" class="btn small" data-act="mchart" data-id="'+esc(id)+'">Динамика цены</button>':"")+'</div></div>'+
+      (sims.length?'<div class="field"><span>Похожие материалы</span><p class="hint">Если это один и тот же материал, записанный по-разному, объедините их: цены всех поставщиков соберутся в одной карточке.</p>'+sims.map(function(m){var n=S.prs.filter(function(p){return p.mat===m.id}).length;return '<div class="sim"><span><button type="button" class="linkish plain" data-act="mopen" data-id="'+esc(m.id)+'">'+esc(matLabel(m))+'</button> <span class="r-sub">'+esc(mcatOf(m)||"без категории")+(m.unit?", "+esc(m.unit):"")+(n?" · цен: "+n:"")+'</span></span><button type="button" class="btn small" data-act="mmerge" data-id="'+esc(m.id)+'">Объединить</button></div>'}).join("")+"</div>":"")+
+      (all.length?'<details class="field"><summary class="hint" style="cursor:pointer">Все цены по датам ('+all.length+")</summary>"+all.map(function(p){return priceLine(p,true)}).join("")+"</details>":"")+
+      '<details class="field"'+(mcatOf(x)?"":" open")+'><summary class="hint" style="cursor:pointer">Название, категория, единица</summary><div style="display:flex;flex-direction:column;gap:14px;margin-top:10px">'+fields+"</div></details>")
+    :'<p class="hint">Материал попадёт в общий список. Цены поставщиков добавляются потом кнопкой «Добавить цену».</p>'+fields+'<div id="mSim"></div>';
+  body+='<div id="fWarn"></div>';
   var foot=(x?'<button type="button" class="btn danger" data-act="del">Удалить</button>':"<span></span>")+'<button class="btn primary" id="pSave">Сохранить</button>';
-  openPanel(x?matLabel(x):"Новый материал",body,foot,{nofocus:!!x,delArmed:false,sdel:x?async function(){await mutate(function(dd){var s=sup0(dd);delete s.materials[id];Object.keys(s.prices).forEach(function(k){if(s.prices[k].mat===id)delete s.prices[k]});slog(s,"Удалён материал",matLabel(x))})}:null,submit:async function(){
-    var n=$("mName").value.trim(),c=$("mCat").value.trim();if(!c){$("mCat").focus();return}if(!n){$("mName").focus();return}
-    var ex=S.mcats.filter(function(k){return norm(k)===norm(c)})[0];c=ex||c;
+  openPanel(x?matLabel(x):"Новый материал",body,foot,{nofocus:!!x,delArmed:false,mid:id||"",simOk:false,self:x?function(){openMaterial(id)}:null,reopen:x?function(){openMaterial(id)}:null,sdel:x?async function(){await mutate(function(dd){var s=sup0(dd);delete s.materials[id];Object.keys(s.prices).forEach(function(k){if(s.prices[k].mat===id)delete s.prices[k]});slog(s,"Удалён материал",matLabel(x))})}:null,submit:async function(){
+    var n=$("mName").value.trim(),c=canonCat($("mCat").value);if(!n){showWarn("Впишите название материала.");$("mName").focus();return}
+    if(!c){showWarn("Укажите категорию, например «Бетон» или «Металлопрокат». По ней материал потом легко найти.");$("mCat").focus();return}
     var o={cat:c,name:n,spec:$("mSpec").value.trim(),unit:$("mUnit").value.trim()};
+    if(!x&&!S.ctx.simOk){var sm=similarMats(o.name,o.spec,"");if(sm.length){S.ctx.simOk=true;showWarn("Похожий материал уже есть: "+sm.map(function(m){return "<b>"+esc(matLabel(m))+"</b>"+(m.unit?" ("+esc(m.unit)+")":"")}).join(", ")+". Если это он, закройте окно и добавьте цену к нему. Если это другой материал, нажмите «Сохранить» ещё раз.");$("pSave").textContent="Всё равно сохранить";return}}
     $("pSave").disabled=true;var nid=id||newId();
-    try{await mutate(function(dd){var s=sup0(dd);s.materials[nid]=o;if(s.cats.indexOf(c)<0)s.cats.push(c);slog(s,x?"Изменён материал":"Добавлен материал",c+": "+matLabel(o))});closePanel();toast("Сохранено")}catch(e){$("pSave").disabled=false;toast(failMsg(e))}
+    try{await mutate(function(dd){var s=sup0(dd);s.materials[nid]=o;if(s.cats.indexOf(c)<0)s.cats.push(c);slog(s,x?"Изменён материал":"Добавлен материал",c+": "+matLabel(o))});
+      if(x)openMaterial(id);else closePanel();toast("Сохранено")}catch(e){$("pSave").disabled=false;toast(failMsg(e))}
   }});
 }
+/* move every price of material «from» into material «to», then drop «from» */
+async function mergeMats(to,from){var a=S.matIx[to],b=S.matIx[from];if(!a||!b)return;
+  await mutate(function(dd){var s=sup0(dd);if(!s.materials[to]||!s.materials[from])return;Object.keys(s.prices).forEach(function(k){if(s.prices[k].mat===from)s.prices[k].mat=to});
+    var ta=s.materials[to],fb=s.materials[from];if(!ta.unit&&fb.unit)ta.unit=fb.unit;if((!ta.cat||ta.cat==="Без категории")&&fb.cat)ta.cat=fb.cat;delete s.materials[from];slog(s,"Объединены материалы",matLabel(fb)+" → "+matLabel(ta))})}
 
+/* ---------- new price: supplier and material are found by typing, a missing material is created on the spot ---------- */
+function pickHit(text,q,phones){q=snorm(q);if(!q)return true;var t=snorm(text);if(q.split(/\s+/).every(function(w){return t.indexOf(w)>=0}))return true;var qd=q.replace(/\D/g,"");return qd.length>=5&&(phones||[]).some(function(p){return p.indexOf(qd)>=0})}
+function pickRender(k){
+  var inp=$(k==="sup"?"qSupT":"qMatT"),box=$(k==="sup"?"qSupL":"qMatL");if(!inp||!box)return;var q=inp.value.trim(),h="";
+  if(k==="sup"){var ls=S.sup.filter(function(x){return pickHit(x.name+" "+(x.cats||[]).join(" "),q,x.phones)}).sort(function(a,b){return norm(a.name).localeCompare(norm(b.name),"ru")}).slice(0,8);
+    h=ls.map(function(x){return '<button type="button" class="pk" data-act="pick" data-k="sup" data-id="'+esc(x.id)+'">'+esc(x.name)+"<small>"+esc([(x.phones||[]).map(fmtPhone)[0],(x.cats||[]).join(", ")].filter(Boolean).join(" · "))+"</small></button>"}).join("");
+    if(!ls.length)h='<div class="pk" style="cursor:default">Такого поставщика нет. <button type="button" class="linkish" data-act="addsup">Добавить нового поставщика</button></div>'}
+  else{var sid=$("qSup").value,pm=priceMap();
+    var lm=S.mats.filter(function(m){return pickHit(matLabel(m)+" "+(m.cat||"")+" "+(m.unit||""),q)}).sort(function(a,b){var ha=(pm[a.id]||[]).some(function(c){return c.sup===sid}),hb=(pm[b.id]||[]).some(function(c){return c.sup===sid});return (hb-ha)||norm(matLabel(a)).localeCompare(norm(matLabel(b)),"ru",{numeric:true})}).slice(0,8);
+    h=lm.map(function(m){var mine=sid&&(pm[m.id]||[]).filter(function(c){return c.sup===sid})[0];return '<button type="button" class="pk" data-act="pick" data-k="mat" data-id="'+esc(m.id)+'">'+esc(matLabel(m))+"<small>"+esc([mcatOf(m)||"без категории",m.unit,mine?"у этого поставщика уже есть цена":""].filter(Boolean).join(" · "))+"</small></button>"}).join("");
+    if(q)h+='<button type="button" class="pk new" data-act="pick" data-k="mat" data-id="new">+ Новый материал «'+esc(q)+"»<small>появится в общем списке материалов</small></button>"}
+  box.innerHTML=h;
+}
+function pickChosen(k,id){
+  var wrap=$(k==="sup"?"qSupW":"qMatW");if(!wrap)return;
+  if(k==="sup"){var x=S.supIx[id];$("qSup").value=id;wrap.innerHTML='<div class="chosen"><span>'+esc(x.name)+"<small>"+esc((x.phones||[]).map(fmtPhone).join(", "))+'</small></span><button type="button" class="btn small" data-act="unpick" data-k="sup">Изменить</button></div>';if($("qMatT"))pickRender("mat")}
+  else if(id==="new"){var t=$("qMatT").value.trim();$("qMat").value="new";$("qMatL").innerHTML="";$("qNew").hidden=false;$("mName").value=t;
+    if(!$("mCat").value){var sx=S.supIx[$("qSup").value];$("mCat").value=defCat()||(sx&&(sx.cats||[]).filter(function(c){return c!=="Без категории"})[0])||""}
+    var sm=similarMats(t,"","");$("qSim").innerHTML=sm.length?'<div class="warnbox">Похоже, такой материал уже есть: '+sm.map(function(m){return '<button type="button" class="linkish" data-act="pick" data-k="mat" data-id="'+esc(m.id)+'">'+esc(matLabel(m))+"</button>"}).join(", ")+". Нажмите на него, чтобы не создавать дубль.</div>":"";
+    $("mCat").focus()}
+  else{var m=S.matIx[id];$("qMat").value=id;$("qNew").hidden=true;wrap.innerHTML='<div class="chosen"><span>'+esc(matLabel(m))+"<small>"+esc([mcatOf(m)||"без категории",m.unit?"за "+m.unit:""].filter(Boolean).join(" · "))+'</small></span><button type="button" class="btn small" data-act="unpick" data-k="mat">Изменить</button></div>'}
+  pickNow();
+}
+function pickUnset(k){var w=$(k==="sup"?"qSupW":"qMatW");$(k==="sup"?"qSup":"qMat").value="";
+  w.innerHTML=k==="sup"?'<input class="inp" id="qSupT" autocomplete="off" placeholder="Начните вводить название или телефон"><div class="pick" id="qSupL"></div>':'<input class="inp" id="qMatT" autocomplete="off" placeholder="Например: арматура 12, бетон В25, щебень"><div class="pick" id="qMatL"></div>';
+  if(k==="mat"){$("qNew").hidden=true;$("qSim").innerHTML=""}var i=$(k==="sup"?"qSupT":"qMatT");i.focus();pickRender(k);pickNow()}
+/* what this supplier charges for this material now */
+function pickNow(){var box=$("qNow");if(!box)return;var sid=$("qSup").value,mid=$("qMat").value;
+  var c=sid&&mid&&mid!=="new"?(priceMap()[mid]||[]).filter(function(z){return z.sup===sid})[0]:null;
+  box.innerHTML=c?'<div class="field"><span>Сейчас у этого поставщика</span><div class="mq" style="border:0;padding:0"><span class="r-sub">Новая цена не заменит старую: старая останется в истории.</span><div class="qcell">'+pCell(c,false,false)+"</div></div></div>":""}
 function openPrice(pre){
+  pre=pre||{};
+  if(!S.sup.length){toast("Сначала добавьте поставщика");openSupplier(null);return}
+  var back=pre.mat?function(){openMaterial(pre.mat)}:pre.sup?function(){openSupplier(pre.sup)}:null;
+  var body='<div class="field"><span>Поставщик</span><input type="hidden" id="qSup"><div id="qSupW"></div></div>'+
+    '<div class="field"><span>Материал</span><input type="hidden" id="qMat"><div id="qMatW"></div><div id="qSim"></div></div>'+
+    '<div id="qNew" class="newbox" hidden><p class="hint" style="color:var(--ink)"><b>Новый материал</b> появится в общем списке материалов, и его можно будет найти поиском.</p><label class="field"><span>Название</span><input class="inp" id="mName"></label>'+
+      '<div class="grid2"><label class="field"><span>Категория</span><input class="inp" id="mCat" list="mCatDl2" placeholder="Например: Бетон">'+catDl("mCatDl2")+'</label><label class="field"><span>Ед. изм.</span><input class="inp" id="mUnit" placeholder="м³, т, шт."></label></div>'+
+      '<label class="field"><span>Характеристики</span><input class="inp" id="mSpec" placeholder="Например: В25 П4, 12 мм А500"></label></div>'+
+    '<div id="qNow"></div>'+
+    '<div class="grid2"><label class="field"><span>Цена наличными, ₽</span><input class="inp mono" id="qCash" inputmode="decimal"></label><label class="field"><span>Цена с НДС, ₽</span><input class="inp mono" id="qVat" inputmode="decimal"></label></div>'+
+    '<div class="grid2"><label class="field"><span>Доставка</span><input class="inp" id="qDel" placeholder="5 000 ₽, бесплатно от 10 т"></label><label class="field"><span>Дата цены</span><input class="inp" id="qDate" type="date" value="'+todayISO()+'"></label></div>'+
+    '<label class="field"><span>Комментарий</span><textarea class="inp" id="qRaw" placeholder="Условия, объём, наличие"></textarea></label><div id="fWarn"></div>';
+  openPanel("Новая цена",body,(back?'<button type="button" class="btn" data-act="pback">Назад</button>':"<span></span>")+'<button class="btn primary" id="pSave">Сохранить</button>',{nofocus:true,back:back,submit:async function(){
+    var w=showWarn;
+    var sid=$("qSup").value,mid=$("qMat").value,cash=parseMoney($("qCash").value),vat=parseMoney($("qVat").value);
+    if(!sid){w("Выберите поставщика: начните вводить название и нажмите на нужного.");return}
+    if(!mid){var qt=$("qMatT")&&$("qMatT").value.trim();if(qt){pickChosen("mat","new");return}w("Выберите материал или впишите название нового.");return}
+    var nm=null;if(mid==="new"){var c=canonCat($("mCat").value),n=$("mName").value.trim();if(!n){w("Впишите название нового материала.");return}if(!c){w("Укажите категорию нового материала, например «Бетон». По ней его потом легко найти.");$("mCat").focus();return}
+      nm={cat:c,name:n,spec:$("mSpec").value.trim(),unit:$("mUnit").value.trim()}}
+    if(isNaN(cash)||isNaN(vat)){w("Цена должна быть числом, например 18900 или 31994,66.");return}
+    if(cash==null&&vat==null){w("Укажите хотя бы одну цену: наличными или с НДС.");return}
+    var date=$("qDate").value||"",del=$("qDel").value.trim(),raw=$("qRaw").value.trim(),now=Date.now(),newMid="";
+    $("pSave").disabled=true;
+    try{await mutate(function(dd){var s=sup0(dd),m=mid;if(nm){m=newMid=newMid||newId();s.materials[m]=nm;if(s.cats.indexOf(nm.cat)<0)s.cats.push(nm.cat)}
+        [["cash",cash,"Наличные"],["vat",vat,"С НДС"]].forEach(function(t,i){if(t[1]==null)return;s.prices[newId()]={sup:sid,mat:m,amount:t[1],type:t[0],payment:t[2],delivery:del,date:date,raw:raw,src:"Вручную",created:now+i}});
+        if(s.suppliers[sid])s.suppliers[sid].updated=now;
+        slog(s,"Добавлена цена",((s.suppliers[sid]||{}).name||"")+" — "+matLabel(nm||s.materials[m])+": "+[cash!=null?"нал. "+money(cash):"",vat!=null?"НДС "+money(vat):""].filter(Boolean).join(", "))});
+      if(pre.sup&&!pre.mat)openSupplier(sid);else openMaterial(newMid||mid);
+      toast(nm?"Цена сохранена, материал добавлен в общий список":"Цена сохранена")}catch(e){$("pSave").disabled=false;toast(failMsg(e))}
+  }});
+  pickUnset("sup");pickUnset("mat");
+  if(pre.sup&&S.supIx[pre.sup])pickChosen("sup",pre.sup);
+  if(pre.mat&&S.matIx[pre.mat])pickChosen("mat",pre.mat);
+  var f=!$("qSup").value?$("qSupT"):!$("qMat").value?$("qMatT"):$("qCash");if(f)f.focus();
+}
+function openPriceOld(pre){
   pre=pre||{};
   if(!S.sup.length){toast("Сначала добавьте поставщика");return}
   var sups=S.sup.slice().sort(function(a,b){return norm(a.name).localeCompare(norm(b.name),"ru")});
@@ -1448,7 +1699,80 @@ var MONTHS=["Январь","Февраль","Март","Апрель","Май","
 function sxDate(p){return p.date?pDate(p):p.archive?"Архив — дата неизвестна":"Не заполнена"}
 function sxCats(){var c={};S.mats.forEach(function(m){if(m.cat)c[m.cat]=1});return Object.keys(c).sort(function(a,b){return a.localeCompare(b,"ru")})}
 
+/* ---------- supplier tab v3: laid out like the contractors tab ---------- */
+var SVIEWS=[["materials","Материалы"],["suppliers","Поставщики"],["compare","Сравнение поставщиков"],["chart","Динамика цен"],["history","История цен"]];
+function mcatOf(m){var c=m&&m.cat?String(m.cat).trim():"";return c==="Без категории"?"":c}
+function supCats(){var c={};S.mats.forEach(function(m){var k=mcatOf(m);if(k)c[k]=1});S.sup.forEach(function(x){(x.cats||[]).forEach(function(k){if(k&&k!=="Без категории")c[k]=1})});return Object.keys(c).sort(function(a,b){return a.localeCompare(b,"ru")})}
+/* «12мм» finds «12 мм», «18х1200» finds «18×1200» */
+function snorm(s){return norm(s).replace(/[×*х](?=\s*\d)/g,"x").replace(/(\d)\s*[×*хx]\s*(\d)/g,"$1x$2").replace(/(\d)([^\d\s.,x])/g,"$1 $2").replace(/([^\d\s.,x])(\d)/g,"$1 $2").replace(/[«»"(),;:]/g," ").replace(/\s+/g," ").trim()}
+function sqHit(text,phones){var q=snorm(S.sq||"");if(!q)return true;var t=snorm(text);
+  if(q.split(/\s+/).every(function(w){return t.indexOf(w)>=0}))return true;
+  var qd=q.replace(/\D/g,"");return qd.length>=5&&(phones||[]).some(function(p){return p.indexOf(qd)>=0||(qd.length>=10&&p.indexOf(normPhone(qd))>=0)})}
+/* everything known about each material: current price of each supplier, the cheapest cash / VAT price, last update */
+function matInfo(){var pm=priceMap();return S.mats.map(function(m){var cs=pm[m.id]||[],bc=null,bv=null,last=null;
+  cs.forEach(function(c){var ca=amt(c.cash)!=null?c.cash:(c.other&&amt(c.other)!=null?c.other:null);if(ca&&(!bc||ca.amount<bc.p.amount))bc={p:ca,sup:c.sup,q:!amt(c.cash)};
+    if(amt(c.vat)!=null&&(!bv||c.vat.amount<bv.p.amount))bv={p:c.vat,sup:c.sup};if(c.last&&(!last||pTime(c.last)>pTime(last)))last=c.last});
+  return {m:m,cs:cs,bc:bc,bv:bv,last:last}})}
+function supInfo(){var by={};S.sup.forEach(function(x){by[x.id]={x:x,mats:{},cats:{},last:null}});
+  S.prs.forEach(function(p){var r=by[p.sup],m=S.matIx[p.mat];if(!r||!m)return;r.mats[p.mat]=m;var c=mcatOf(m);if(c)r.cats[c]=(r.cats[c]||0)+1;if(!r.last||pTime(p)>pTime(r.last))r.last=p});
+  return S.sup.map(function(x){var r=by[x.id];var cs=(x.cats||[]).filter(function(c){return c&&c!=="Без категории"});Object.keys(r.cats).forEach(function(c){if(cs.indexOf(c)<0)cs.push(c)});r.allCats=cs;r.n=Object.keys(r.mats).length;return r})}
+function lastTxt(p){return p?(p.date?dRu(p.date):p.archive?"архив":""):""}
 function renderSupply(){
+  var v=S.sx;if(!v||SVIEWS.every(function(x){return x[0]!==v}))v=S.sx="materials";
+  var listView=v==="materials"||v==="suppliers",isM=v==="materials";
+  var seg='<div class="seg">'+SVIEWS.map(function(x){return '<button class="pill" data-act="sxview" data-v="'+x[0]+'" aria-pressed="'+(v===x[0])+'">'+x[1]+"</button>"}).join("")+"</div>";
+  if(!S.sup.length&&!S.mats.length){$("wrap").classList.add("one");$("rail").hidden=true;
+    $("main").innerHTML='<div class="tools"><h2>Поставщики и материалы</h2></div><div class="list"><div class="empty"><b>Поставщиков пока нет</b>Добавьте поставщика или загрузите файл старого реестра поставщиков (registry-seed.json).<div class="btnrow" style="justify-content:center;margin-top:14px"><button class="btn primary" data-act="addsup">Добавить поставщика</button><button class="btn" data-act="importfile">Загрузить из файла</button></div></div></div>';return}
+  $("wrap").classList.toggle("one",!listView);$("rail").hidden=!listView;
+  if(!listView){var t=SVIEWS.filter(function(x){return x[0]===v})[0][1];
+    $("main").innerHTML='<div class="tools"><h2>'+esc(t)+'<small>'+(v==="compare"?"Выберите категорию, и цены поставщиков встанут рядом":v==="chart"?"Как менялась цена материала у разных поставщиков":"Все цены по датам: старые цены не перезаписываются")+"</small></h2></div>"+seg+'<div id="sxBody"></div>';renderSxBody();return}
+  var info=isM?matInfo():supInfo(),cats=supCats(),cnt={},none=0;
+  info.forEach(function(r){if(isM){var c=mcatOf(r.m);if(c)cnt[c]=(cnt[c]||0)+1;else none++}else{if(!r.allCats.length)none++;r.allCats.forEach(function(c){cnt[c]=(cnt[c]||0)+1})}});
+  if(S.mcat&&S.mcat!=="all"&&S.mcat!=="none"&&cats.indexOf(S.mcat)<0)S.mcat="all";
+  var mc=S.mcat||"all",WHO=isM?"материалы":"поставщики";
+  var rail='<button class="rail-i" data-act="mcat" data-cat="all" aria-current="'+(mc==="all")+'"><i></i><span>Все '+WHO+'</span><b>'+info.length+"</b></button>"+
+    (none?'<button class="rail-i" data-act="mcat" data-cat="none" aria-current="'+(mc==="none")+'"><i></i><span>Без категории</span><b>'+none+"</b></button>":"")+"<hr>"+
+    cats.map(function(c){var n=cnt[c]||0;return '<button class="rail-i'+(n?"":" zero")+'" data-act="mcat" data-cat="'+esc(c)+'" aria-current="'+(mc===c)+'"><i></i><span>'+esc(c)+"</span><b>"+n+"</b></button>"}).join("");
+  $("rail").innerHTML=rail;
+  var opts='<option value="all">Все '+WHO+" ("+info.length+")</option>"+(none?'<option value="none"'+(mc==="none"?" selected":"")+">Без категории ("+none+")</option>":"")+cats.map(function(c){return '<option value="'+esc(c)+'"'+(mc===c?" selected":"")+">"+esc(c)+" ("+(cnt[c]||0)+")</option>"}).join("");
+  var list=info.filter(function(r){
+    if(isM){var c=mcatOf(r.m);if(mc==="none"&&c)return false;if(mc!=="all"&&mc!=="none"&&c!==mc)return false;
+      if(S.mpr==="with"&&!r.cs.length)return false;if(S.mpr==="without"&&r.cs.length)return false;
+      var phs=[];r.cs.forEach(function(x){var s=S.supIx[x.sup];if(s)phs=phs.concat(s.phones||[])});
+      return sqHit([r.m.name,r.m.spec,r.m.cat,r.m.unit].concat(r.cs.map(function(x){return (S.supIx[x.sup]||{}).name})).join(" "),phs)}
+    if(mc==="none"&&r.allCats.length)return false;if(mc!=="all"&&mc!=="none"&&r.allCats.indexOf(mc)<0)return false;
+    return sqHit([r.x.name,r.x.note,(r.x.channels||[]).join(" ")].concat(r.allCats,Object.keys(r.mats).map(function(k){return matLabel(r.mats[k])})).join(" "),r.x.phones)});
+  var so=isM?(S.msort||"name"):(S.ssort2||"name");
+  list.sort(function(a,b){var na=isM?matLabel(a.m):a.x.name,nb=isM?matLabel(b.m):b.x.name,byName=norm(na).localeCompare(norm(nb),"ru",{numeric:true});
+    if(so==="new"){var ta=a.last?pTime(a.last):0,tb=b.last?pTime(b.last):0;return tb-ta||byName}
+    if(so==="many")return (isM?b.cs.length-a.cs.length:b.n-a.n)||byName;
+    return byName});
+  var title=mc==="all"?(isM?"Все материалы":"Все поставщики"):mc==="none"?"Без категории":mc;
+  var h='<div class="tools"><h2>'+esc(title)+"<small>Показано "+list.length+" из "+info.length+(S.sq?" · поиск: «"+esc(S.sq)+"»":"")+"</small></h2>"+
+    '<select class="inp rail-select" id="mcatSel" aria-label="Категория">'+opts+"</select>"+
+    '<select class="inp" id="msortSel" aria-label="Сортировка"><option value="name"'+(so==="name"?" selected":"")+'>По названию</option><option value="new"'+(so==="new"?" selected":"")+'>Недавно обновлённые</option><option value="many"'+(so==="many"?" selected":"")+">"+(isM?"Больше поставщиков":"Больше позиций")+"</option></select></div>"+seg;
+  if(isM)h+='<div class="seg">'+[["all","Все"],["with","С ценами"],["without","Без цен"]].map(function(x){return '<button class="pill" data-act="mpr" data-v="'+x[0]+'" aria-pressed="'+((S.mpr||"all")===x[0])+'">'+x[1]+"</button>"}).join("")+"</div>";
+  if(!list.length){h+='<div class="list"><div class="empty"><b>Ничего не найдено</b>'+(S.sq?"Попробуйте написать короче, например только «арматура» или «бетон».":"В этой категории пока пусто.")+
+      '<div class="btnrow" style="justify-content:center;margin-top:14px">'+(isM?'<button class="btn" data-act="addmat">Добавить материал</button><button class="btn primary" data-act="addprice">Добавить цену</button>':'<button class="btn primary" data-act="addsup">Добавить поставщика</button>')+"</div></div></div>"}
+  else if(isM){
+    h+='<div class="list"><div class="row head mat"><div>Материал</div><div>Категория</div><div>Поставщики</div><div class="r-pr">Наличные, мин.</div><div class="r-pr">С НДС, мин.</div><div class="r-date">Обновлено</div></div>'+list.map(function(r){var m=r.m,sub=[m.spec,m.unit?"за "+m.unit:""].filter(Boolean).join(" · ");
+      var bc=r.bc?'<span class="lbl">нал. </span><b>'+esc(money(r.bc.p.amount))+(r.bc.q?' <span class="r-sub" title="В прайсе не указано, с НДС или без">?</span>':"")+"</b><small>"+esc((S.supIx[r.bc.sup]||{}).name||"")+"</small>":"";
+      var bv=r.bv?'<span class="lbl">с НДС </span><b>'+esc(money(r.bv.p.amount))+"</b><small>"+esc((S.supIx[r.bv.sup]||{}).name||"")+"</small>":"";
+      return '<div class="row mat" data-act="mopen" data-id="'+esc(m.id)+'" tabindex="0" role="button"><div class="r-name" title="'+esc(matLabel(m))+'"><b>'+esc(m.name)+"</b>"+(sub?"<span>"+esc(sub)+"</span>":"")+"</div>"+
+        '<div class="r-types">'+(mcatOf(m)?"<span>"+esc(m.cat)+"</span>":'<span class="r-sub">не указана</span>')+"</div>"+
+        '<div class="r-cnt">'+(r.cs.length?r.cs.length+" "+plural(r.cs.length,"поставщик","поставщика","поставщиков"):'<span class="r-sub">цен нет</span>')+"</div>"+
+        '<div class="r-pr">'+bc+'</div><div class="r-pr">'+bv+'</div><div class="r-date">'+esc(lastTxt(r.last))+"</div></div>"}).join("")+"</div>";
+  } else {
+    h+='<div class="list"><div class="row head sup3"><div>Поставщик</div><div>Что продаёт</div><div>Позиций</div><div class="r-date">Прайс</div><div class="r-phones">Телефон</div></div>'+list.map(function(r){var x=r.x,phs=x.phones||[];
+      var ph=phs.length?'<button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(phs[0])+'" title="Нажмите, чтобы скопировать">'+fmtPhone(phs[0])+"</button>"+(phs.length>1?"<em>+"+(phs.length-1)+"</em>":""):'<span class="r-sub">нет телефона</span>';
+      return '<div class="row sup3" data-act="sopen" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="r-name" title="'+esc(x.name+(x.note?" — "+x.note:""))+'"><b>'+esc(x.name)+"</b>"+(x.note?"<span>"+esc(x.note)+"</span>":"")+"</div>"+
+        '<div class="r-types" title="'+esc(r.allCats.join(", "))+'">'+(r.allCats.length?"<span>"+esc(r.allCats.join(", "))+"</span>":'<span class="r-sub">не указано</span>')+"</div>"+
+        '<div class="r-cnt">'+(r.n?r.n+" поз.":'<span class="r-sub">нет цен</span>')+'</div><div class="r-date">'+esc(lastTxt(r.last))+'</div><div class="r-phones">'+ph+"</div></div>"}).join("")+"</div>";
+  }
+  $("main").innerHTML=h;
+}
+function plural(n,a,b,c){var m=n%10,mm=n%100;return m===1&&mm!==11?a:m>=2&&m<=4&&(mm<12||mm>14)?b:c}
+function renderSupplyOld(){
   if(!S.sx||S.sx==="prices")S.sx="materials";var v=S.sx;
   $("rail").innerHTML=SXV.map(function(x){return '<button class="sx-nav" data-act="sxview" data-v="'+x[0]+'" aria-current="'+(v===x[0])+'">'+ico(x[0])+"<span>"+x[1]+"</span></button>"}).join("");
   var title=SXV.filter(function(x){return x[0]===v})[0][1];
@@ -1575,7 +1899,38 @@ function sxCompare(){
   return h+'</tbody></table></div></section><p class="hint" style="margin-top:10px">Зелёным отмечена самая низкая цена в строке отдельно для наличных и для цен с НДС. «НДС ?» — в прайсе не указано, с НДС цена или без.</p>';
 }
 
+/* price dynamics v3: pick a material from a searchable list, all its suppliers are on the chart; prices without a date are listed below */
 function sxChart(){
+  var pm=priceMap(),cat=S.chCat||"";
+  var mats=S.mats.filter(function(m){return (!cat||mcatOf(m)===cat)&&S.prs.some(function(p){return p.mat===m.id&&p.amount!=null})})
+    .sort(function(a,b){return norm(matLabel(a)).localeCompare(norm(matLabel(b)),"ru",{numeric:true})});
+  if(!S.chMat||!S.matIx[S.chMat]||(cat&&mcatOf(S.matIx[S.chMat])!==cat))S.chMat=(mats[0]||{}).id;
+  var m=S.matIx[S.chMat];
+  var ps=S.prs.filter(function(p){return p.mat===S.chMat&&p.amount!=null&&S.supIx[p.sup]});
+  var avail=[];ps.forEach(function(p){if(avail.indexOf(p.sup)<0)avail.push(p.sup)});
+  avail.sort(function(a,b){return norm(S.supIx[a].name).localeCompare(norm(S.supIx[b].name),"ru")});
+  if(!S.chSel||S.chSelFor!==S.chMat){S.chSel=avail.slice(0,8);S.chSelFor=S.chMat}
+  var dated=ps.filter(function(p){return p.date}),q=S.chQ||"";
+  var hitQ=function(mm){return !q||sqHitText(matLabel(mm)+" "+mcatOf(mm),q)};
+  var h='<section class="sx-box sx-chart"><div class="sx-chart-l">'+
+    '<label class="sx-lbl" for="chQ">Выберите материал</label><input class="inp" id="chQ" type="search" autocomplete="off" placeholder="Например: доска 50×150" value="'+esc(q)+'">'+
+    '<div style="margin-top:8px">'+catSel("chCat",cat)+"</div>"+
+    '<div class="chlist" id="chList">'+(mats.length?mats.map(function(mm){var n=(pm[mm.id]||[]).length;return '<button type="button" class="chm'+(mm.id===S.chMat?" on":"")+'" data-act="chm" data-id="'+esc(mm.id)+'"'+(hitQ(mm)?"":" hidden")+'><span>'+esc(matLabel(mm))+'</span><small>'+n+" "+plural(n,"поставщик","поставщика","поставщиков")+"</small></button>"}).join(""):'<p class="sx-sub">В этой категории пока нет цен.</p>')+"</div></div>"+
+    '<div class="sx-chart-r"><h2>'+esc(m?matLabel(m):"Изменение цены во времени")+"</h2>";
+  if(m){
+    h+='<p class="sx-sub">'+esc([mcatOf(m),m.unit?"за "+m.unit:""].filter(Boolean).join(" · "))+'</p>';
+    if(avail.length)h+='<div class="sx-checks row">'+avail.map(function(id,i){return '<label><input type="checkbox" name="chSup" value="'+esc(id)+'"'+(S.chSel.indexOf(id)>=0?" checked":"")+'><i style="background:'+LINE[i%LINE.length]+'"></i>'+esc(S.supIx[id].name)+"</label>"}).join("")+"</div>";
+    if(dated.length)h+='<div class="sx-plot">'+sxPlot(ps,avail)+"</div>";
+    else h+='<div class="warnbox" style="margin:12px 0">У этого материала пока нет цен с датой: всё, что есть, перенесено из старого архива без даты. Поэтому линии на графике нет. Добавляйте новые цены, и у каждой будет дата: тогда здесь появится график, как менялась цена у каждого поставщика.</div>';
+    var rows=ps.slice().sort(function(a,b){return (b.date||"").localeCompare(a.date||"")||(amt(a)||0)-(amt(b)||0)});
+    h+='<p class="sx-lbl" style="margin-top:16px">Все цены на этот материал</p><div class="sx-scroll"><table class="sx-table"><thead><tr><th>Поставщик</th><th>Дата</th><th>Цена</th></tr></thead><tbody>'+
+      rows.map(function(p){var x=S.supIx[p.sup];return '<tr><td><button type="button" class="linkish plain" data-act="sopen" data-id="'+esc(p.sup)+'">'+esc(x.name)+'</button></td><td class="sx-muted">'+(p.date?esc(dRu(p.date)):"архив, без даты")+'</td><td class="sx-money">'+esc(money(p.amount))+' <span class="r-sub">'+(p.type==="cash"?"нал.":p.type==="vat"?"с НДС":"НДС ?")+"</span></td></tr>"}).join("")+"</tbody></table></div>"+
+      '<div class="btnrow" style="margin-top:10px"><button type="button" class="btn small primary" data-act="addprice" data-mat="'+esc(m.id)+'">Добавить цену</button><button type="button" class="btn small" data-act="mopen" data-id="'+esc(m.id)+'">Карточка материала</button></div>';
+  }
+  return h+"</div></section>";
+}
+function sqHitText(text,q){var t=snorm(text),ws=snorm(q).split(" ").filter(Boolean);return ws.every(function(w){return t.indexOf(w)>=0})}
+function sxChartOld(){
   var pm=priceMap(),cat=S.chCat||"",sup=S.chSup||"";
   var mats=S.mats.filter(function(m){if(cat&&m.cat!==cat)return false;var cs=pm[m.id]||[];if(sup&&!cs.some(function(c){return c.sup===sup}))return false;return S.prs.some(function(p){return p.mat===m.id&&p.amount!=null})})
     .sort(function(a,b){return norm(a.name+" "+(a.spec||"")).localeCompare(norm(b.name+" "+(b.spec||"")),"ru",{numeric:true})});
@@ -1637,6 +1992,10 @@ document.addEventListener("click",async function(ev){
   if(!el){if(!menu.hidden)menu.hidden=true;if(ev.target===$("scrim"))closePanel();return}
   var a=el.dataset.act;
   if(a!=="menu")menu.hidden=true;
+  /* jumping from one card to another: remember the way back; warn once about unsaved edits */
+  if(/^(open|sopen|mopen|mjump|wjump)$/.test(a)&&el.closest("#panel")&&S.ctx){
+    if(S.ctx.dirty&&el.dataset.armed!=="1"){ev.stopPropagation();el.dataset.armed="1";toast("В карточке есть несохранённые изменения. Нажмите ещё раз, чтобы перейти без сохранения");return}
+    S.nav=S.ctx.self||null}
   if(a==="menu"){menu.hidden=!menu.hidden}
   else if(a==="tab"){if((S.tab==="partners")!==(el.dataset.tab==="partners")){S.cat="all";S.status="all";S.city=""}S.tab=el.dataset.tab;render()}
   else if(a==="cat"){S.cat=el.dataset.cat;var ck=catById(S.cat);if(ck)S.open[ck.stage]=true;render()}
@@ -1658,10 +2017,21 @@ document.addEventListener("click",async function(ev){
   else if(a==="delprice"){el.closest(".price-row").remove();priceHead();if(!$("fPicker").hidden)$("fPicker").innerHTML=pickerHtml()}
   else if(a==="pickprice"){var pk=$("fPicker");pk.hidden=!pk.hidden;if(!pk.hidden){pk.innerHTML=pickerHtml();pk.scrollIntoView({block:"nearest"})}}
   else if(a==="pickwork"){$("fPrices").insertAdjacentHTML("beforeend",priceRowHtml({work:el.dataset.w}));el.disabled=true;priceHead();var pi=$("fPrices").querySelectorAll('[name=pp]');pi[pi.length-1].focus()}
+  else if(a==="mcat"){S.mcat=el.dataset.cat;render();window.scrollTo(0,0)}
+  else if(a==="mpr"){S.mpr=el.dataset.v;render()}
+  else if(a==="pick"){pickChosen(el.dataset.k,el.dataset.id)}
+  else if(a==="unpick"){pickUnset(el.dataset.k)}
+  else if(a==="pback"){if(S.ctx&&S.ctx.back)S.ctx.back();else closePanel()}
+  else if(a==="mmerge"){var into=S.ctx&&S.ctx.mid;if(!into)return;if(el.dataset.armed!=="1"){el.dataset.armed="1";el.textContent="Точно объединить?";return}el.disabled=true;
+    try{await mergeMats(into,el.dataset.id);openMaterial(into);toast("Объединено: все цены теперь в одной карточке")}catch(e){el.disabled=false;toast(failMsg(e))}}
   else if(a==="scat"){S.scat=el.dataset.cat;render()}
   else if(a==="sview"){S.sview=el.dataset.v;S.scat="all";render()}
   else if(a==="sopen"){ev.stopPropagation();openSupplier(el.dataset.id)}
   else if(a==="mopen"){openMaterial(el.dataset.id)}
+  else if(a==="mjump"){openMaterial(el.dataset.id)}
+  else if(a==="wjump"){openWork(el.dataset.w)}
+  else if(a==="wcmp"){var wids=(S.ctx&&S.ctx.wids)||[];S.cmp=wids.slice(0,6);S.cmpQ=(S.ctx&&S.ctx.wname)||"";ls("rp.cmp",JSON.stringify(S.cmp));closePanel();S.tab="rates";S.rview="cmp";render();window.scrollTo(0,0)}
+  else if(a==="chm"){S.chMat=el.dataset.id;var sy=window.scrollY;renderSxBody();window.scrollTo(0,sy)}
   else if(a==="addsup"){openSupplier(null)}
   else if(a==="addmat"){openMaterial(null,el.dataset.cat)}
   else if(a==="addprice"){if(el.closest("#panel")&&!el.closest("#fPrices")&&(el.dataset.sup||el.dataset.mat)){openPrice({sup:el.dataset.sup,mat:el.dataset.mat})}else if(!el.closest("#panel")){openPrice({})}else{$("fPrices").insertAdjacentHTML("beforeend",priceRowHtml({}));priceHead();var ins0=$("fPrices").querySelectorAll('[name=pw]');ins0[ins0.length-1].focus()}}
@@ -1677,12 +2047,13 @@ document.addEventListener("click",async function(ev){
   else if(a==="gtog"){S.gopen=S.gopen||{};S.gopen[el.dataset.c]=!S.gopen[el.dataset.c];renderSxBody()}
   else if(a==="stog"){if(ev.target.closest("[data-act=sopen]"))return;S.sopen=S.sopen||{};S.sopen[el.dataset.k]=!S.sopen[el.dataset.k];renderSxBody()}
   else if(a==="mtog"){S.mopen=S.mopen||{};S.mopen[el.dataset.id]=!S.mopen[el.dataset.id];renderSxBody()}
-  else if(a==="mchart"){var mm=S.matIx[el.dataset.id];S.chCat=mm?mm.cat:"";S.chSup="";S.chMat=el.dataset.id;S.sx="chart";render();window.scrollTo(0,0)}
+  else if(a==="mchart"){var mm=S.matIx[el.dataset.id];closePanel();S.tab="supply";S.chQ="";S.chCat=mm?mcatOf(mm):"";S.chSup="";S.chMat=el.dataset.id;S.sx="chart";render();window.scrollTo(0,0)}
   else if(a==="scmpdel"){S.scmp=(S.scmp||[]).filter(function(x){return x!==el.dataset.id});renderSxBody()}
   else if(a==="sxl"){var sf=$("sxlFile");sf.value="";sf.click()}
   else if(a==="spdf"){var pf=$("spdfFile");pf.value="";pf.click()}
   else if(a==="spaste"){openSupPaste("")}
   else if(a==="spparse"){var sl=spTextRows($("spText").value);$("spRes").innerHTML=sl.length?spPreview(sl):'<div class="warnbox">Не нашла строк с ценами. Цена должна стоять в конце строки, например «Щебень 5-20 1800 р/т».</div>'}
+  else if(a==="splink"){S.ctx.simp[+el.dataset.i].link=el.checked;return}
   else if(a==="spchk"){var si2=S.ctx.simp[+el.dataset.i];si2.on=el.checked;el.closest(".imp-row").classList.toggle("off",!si2.on);var sb=$("panel").querySelector("[data-act=spdo]");if(sb)sb.textContent="Добавить в прайс: "+S.ctx.simp.filter(function(x){return x.on}).length;return}
   else if(a==="spdo"){spApply()}
   else if(a==="spcancel"){$("spImport").hidden=true;$("spImport").innerHTML="";S.ctx.simp=null}
@@ -1729,14 +2100,17 @@ document.addEventListener("click",async function(ev){
 });
 document.addEventListener("keydown",function(ev){
   if(ev.key==="Escape"&&!$("scrim").hidden)closePanel();
-  if(ev.key==="Enter"&&ev.target.classList&&ev.target.classList.contains("row")){if(ev.target.dataset.act==="sopen")openSupplier(ev.target.dataset.id);else openContractor(ev.target.dataset.id)}
+  if(ev.key==="Enter"&&ev.target.classList&&ev.target.classList.contains("row")){if(ev.target.dataset.act==="sopen")openSupplier(ev.target.dataset.id);else if(ev.target.dataset.act==="mopen")openMaterial(ev.target.dataset.id);else openContractor(ev.target.dataset.id)}
+  if(ev.key==="Enter"&&(ev.target.id==="qSupT"||ev.target.id==="qMatT")){ev.preventDefault();var fb=$(ev.target.id==="qSupT"?"qSupL":"qMatL").querySelector(".pk[data-act=pick]");if(fb)fb.click()}
 });
 document.addEventListener("input",function(ev){
   var sdi=ev.target.dataset&&ev.target.dataset.simp;if(sdi&&S.ctx&&S.ctx.simp){S.ctx.simp[+ev.target.dataset.i][sdi]=ev.target.value;return}
   var di=ev.target.dataset&&ev.target.dataset.imp;if(di&&S.ctx&&S.ctx.imp){S.ctx.imp[+ev.target.dataset.i][di]=ev.target.value;return}
+  if(ev.target.id==="chQ"){S.chQ=ev.target.value;document.querySelectorAll("#chList .chm").forEach(function(b){var mm=S.matIx[b.dataset.id];b.hidden=!(mm&&sqHitText(matLabel(mm)+" "+mcatOf(mm),S.chQ))});return}
   if(ev.target.id==="scmpQ"){S.scmpQ=ev.target.value;var sp=ev.target.selectionStart;renderSxBody();var se=$("scmpQ");if(se){se.focus();try{se.setSelectionRange(sp,sp)}catch(e){}}return}
   if(ev.target.id==="cmpQ"){S.cmpQ=ev.target.value;var pos=ev.target.selectionStart;render();var ne=$("cmpQ");if(ne){ne.focus();try{ne.setSelectionRange(pos,pos)}catch(e){}}return}
-  if(ev.target.id==="q"){S.q=ev.target.value;if(S.tab==="rates")S.tab="people";render()}else if(ev.target.id==="sxq"){S.sxq=ev.target.value;renderSxBody()}});
+  if(ev.target.id==="qSupT"||ev.target.id==="qMatT"){var pk=ev.target.id==="qSupT"?"sup":"mat";$(pk==="sup"?"qSup":"qMat").value="";if(pk==="mat"){$("qNew").hidden=true;$("qSim").innerHTML=""}pickRender(pk);pickNow();return}
+  if(ev.target.id==="q"){if(S.tab==="supply"){S.sq=ev.target.value;if(S.sx!=="materials"&&S.sx!=="suppliers")S.sx="materials";render();return}S.q=ev.target.value;if(S.tab==="rates")S.tab="people";render()}else if(ev.target.id==="sxq"){S.sxq=ev.target.value;renderSxBody()}});
 document.addEventListener("change",function(ev){var t=ev.target;
   if(t.id==="importFile"&&t.files&&t.files[0]){var rd=new FileReader();rd.onload=function(){try{var j=JSON.parse(rd.result);if(j&&!Array.isArray(j)&&(Array.isArray(j.suppliers)||Array.isArray(j.materials))){openSupplyImport(j);return}var l=Array.isArray(j)?j:j.contractors;if(!Array.isArray(l))throw 0;openFileImport(l)}catch(e){toast("Не удалось прочитать файл. Нужен файл .json, подготовленный для реестра")}};rd.readAsText(t.files[0]);return}
   if(t.id==="xlFile"&&t.files&&t.files[0]){readExcel(t.files[0]);return}
@@ -1755,6 +2129,8 @@ document.addEventListener("change",function(ev){var t=ev.target;
   if(t.id==="cmpAdd"&&t.value){S.cmp.push(t.value);ls("rp.cmp",JSON.stringify(S.cmp));render();return}
   if(t.id==="cmpCat"){S.cmpCat=t.value;render();return}
   if(t.id==="cmpCommon"){S.cmpCommon=t.checked;render();return}
+  if(t.id==="mcatSel"){S.mcat=t.value;render();return}
+  if(t.id==="msortSel"){if(S.sx==="suppliers")S.ssort2=t.value;else S.msort=t.value;render();return}
   if(t.id==="catSel"){S.cat=t.value;var ck2=catById(S.cat);if(ck2)S.open[ck2.stage]=true;else if(S.cat.indexOf("st:")===0)S.open[S.cat.slice(3)]=true;render()}else if(t.id==="citySel"){S.city=t.value;render()}else if(t.id==="sortSel"){S.sort=t.value;render()}else if(t.id==="scatSel"){S.scat=t.value;render()}else if(t.id==="ssortSel"){S.ssort=t.value;render()}else if(t.id==="qMat"){$("qNew").hidden=t.value!=="new"}else if(t.id==="sxCat"){S.sxcat=t.value;renderSxBody()}else if(t.id==="chMat"){S.chMat=t.value;renderSxBody()}else if(t.name==="chSup"){S.chSel=Array.from(document.querySelectorAll("[name=chSup]:checked")).map(function(x){return x.value});renderSxBody()}else if(t.dataset&&t.dataset.hf){S.hf=S.hf||{};S.hf[t.dataset.hf]=t.value;if(t.dataset.hf==="c")S.hf.mat="";renderSxBody()}});
 
 try{var cm=JSON.parse(ls("rp.cmp")||"[]");if(Array.isArray(cm))S.cmp=cm.filter(function(x){return typeof x==="string"})}catch(e){}
