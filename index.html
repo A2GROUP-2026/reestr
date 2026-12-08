@@ -440,6 +440,18 @@ tr.qrow td.qp{font-weight:500}
 /* long names wrap instead of being cut with «…» */
 .row.mat>.r-name,.row.sup3>.r-name,.row.mat>.r-types,.row.sup3>.r-types,.row.sup3>*:nth-child(2),.row.mat>*:nth-child(2){white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .rail-i span{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.crit-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.crit-row b{font-weight:500;font-size:14px;display:block}
+.crit-row small{color:var(--muted);font-size:12.5px}
+.crit-row .rate-in{flex:none}
+.crit-sum{padding-top:8px}
+.crit-g{margin-top:10px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.crit-old{background:var(--raise);border-radius:8px;padding:8px 10px;border-top:0}
+.tr{font-size:12px;font-weight:500;margin-left:4px;white-space:nowrap}
+.tr.up{color:#15803d}.tr.down{color:#b91c1c}
+.crit-hist{margin-top:6px}.ch-i{font-size:13px;padding:4px 0;border-top:1px dashed var(--line)}
+.r-name .stars{margin-left:6px;font-size:13px}
+@media (max-width:480px){.crit-row{flex-direction:column;align-items:flex-start;gap:6px}}
 .mq-n.clamp{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:help}
 .imp-row .sp-sim{grid-column:2/-1;font-size:13px;margin:-2px 0 4px}
 .inp.bad{border-color:var(--danger,#dc2626)}
@@ -707,7 +719,7 @@ function filtered(){
       if(!hit)return false}
     return true});
   arr.sort(function(a,b){
-    if(S.sort==="rating")return (b.rating||0)-(a.rating||0)||norm(a.name).localeCompare(norm(b.name),"ru");
+    if(S.sort==="rating")return rateOf(b)-rateOf(a)||norm(a.name).localeCompare(norm(b.name),"ru");
     if(S.sort==="new")return (b.updated||0)-(a.updated||0);
     return norm(a.name).localeCompare(norm(b.name),"ru")});
   return arr;
@@ -762,7 +774,7 @@ function render(){
         '<div class="r-types" title="'+esc(ks.map(function(k){return k.name}).join(", "))+'">'+types+"</div>"+
         '<div class="r-city">'+esc(c.city||"")+"</div>"+
         '<div><span class="st '+esc(stt)+'">'+STATUS[stt]+"</span></div>"+
-        '<div class="r-rate">'+(c.rating?'<span class="stars">★ '+c.rating+"</span>":"")+"</div>"+
+        '<div class="r-rate">'+starHtml(c)+"</div>"+
         '<div class="r-phones">'+ph+"</div></div>"}).join("")+"</div>";
   }
   $("main").innerHTML=h;
@@ -1006,6 +1018,53 @@ function pickerHtml(){
       return "<details><summary>"+esc(sec.title)+"<small>"+sec.rows.length+"</small></summary>"+sec.rows.map(function(r){
         return '<button type="button" class="pk-item" data-act="pickwork" data-w="'+esc(r.work)+'"'+(have[r.work]?" disabled":"")+">"+esc(r.work)+(r.unit?"<small>"+esc(r.unit)+"</small>":"")+"</button>"}).join("")+"</details>"}).join("")+"</details>"}).join("")+"</div>";
 }
+/* ---------- rating: several criteria scored by hand 1–5, the overall score is their average ---------- */
+/* [key, name, what it means, group] */
+var CRIT_C=[["q","Качество работы","как сделано, были ли переделки","Работа"],["t","Сроки","выходит вовремя, не срывает даты","Работа"],["s","Скорость работы","сколько успевает за день, не затягивает","Работа"],["p","Цена","адекватная, держит смету, без внезапных доплат","Работа"],["d","Порядок и документы","чистота на объекте, акты, чеки","Работа"],
+  ["c","Связь и общение","берёт трубку, быстро отвечает, понятно объясняет","Отношения"],["r","Надёжность","держит слово, не пропадает, не бросает объект","Отношения"],["a","Отношение к нам","идёт навстречу, вежлив, ценит работу с нами","Отношения"],["k","Скидки и гибкость","торгуется, даёт скидку, отсрочку","Отношения"]];
+var CRIT_P=[["q","Качество работы","результат, отзывы клиентов","Работа"],["s","Скорость","быстро отвечает и делает","Работа"],["p","Условия","комиссия, цена, гибкость","Работа"],["d","Документы","договор, отчёты, порядок","Работа"],
+  ["c","Связь и общение","на связи, понятно объясняет","Отношения"],["r","Надёжность","держит слово","Отношения"],["a","Отношение к нам","идёт навстречу, ценит работу с нами","Отношения"]];
+var CRIT_S=[["p","Цены","дешевле или дороже других","Товар и доставка"],["q","Качество материала","сорт, брак, соответствие заказу","Товар и доставка"],["n","Наличие","нужное есть на складе, не ждём неделями","Товар и доставка"],["t","Сроки доставки","привозят в обещанный день и час","Товар и доставка"],["o","Точность заказа","привозят то и столько, сколько заказали","Товар и доставка"],
+  ["c","Связь и общение","берут трубку, быстро отвечают, присылают счёт","Отношения"],["m","Менеджер","разбирается, вежлив, решает вопросы","Отношения"],["a","Отношение к нам","идут навстречу, помнят нас, не подводят","Отношения"],["k","Скидки и условия","скидки, отсрочка, бонусы","Отношения"],["d","Документы и возвраты","счета, накладные, обмен и возврат без проблем","Отношения"]];
+function critAvg(crit){var v=Object.keys(crit||{}).map(function(k){return +crit[k]}).filter(function(n){return n>=1&&n<=5});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:0}
+function rateOf(x){return x?(critAvg(x.crit)||+x.rating||0):0}
+function rateTxt(v){return v?String(Math.round(v*10)/10).replace(".",","):""}
+function starHtml(x){var v=rateOf(x);return v?'<span class="stars" title="Оценка '+rateTxt(v)+' из 5">★ '+rateTxt(v)+"</span>":""}
+function rateBtns(act,v,label){return [1,2,3,4,5].map(function(n){return '<button type="button" data-act="'+act+'" data-n="'+n+'" class="'+(n<=v?"on":"")+'" aria-label="'+esc(label)+": "+n+'">'+n+"</button>"}).join("")}
+/* the previous assessment of one point: what it was before the last change */
+function critBase(x,k){var h=(x&&x.critHist)||[];for(var i=h.length-1;i>=0;i--){var c=h[i].c||{};if(c[k])return +c[k]}return 0}
+function trendHtml(v,b){if(!v||!b||v===b)return "";return '<span class="tr '+(v>b?"up":"down")+'">'+(v>b?"↑":"↓")+" было "+b+"</span>"}
+function dShort(t){return t?new Date(t).toLocaleDateString("ru-RU"):""}
+function critBox(list,x){var crit=(x&&x.crit)||{},has=!!critAvg(crit),old=x&&!has&&x.rating?+x.rating:0,hist=(x&&x.critHist)||[],grp="";
+  var h='<div class="field crit-box"><span>Оценка · <b id="critAvg">'+(rateOf(x)?rateTxt(rateOf(x))+" из 5":"не оценён")+"</b></span>"+
+    '<p class="hint">Ставьте от 1 до 5 по пунктам, общая оценка считается сама как среднее. Заполнять всё не обязательно. Менять можно в любой момент: нажмите другую цифру. Нажатие на ту же цифру снимает оценку. Стрелка показывает, лучше или хуже стало по сравнению с прошлой оценкой.</p>'+
+    '<div class="crit-row crit-old"'+(has?" hidden":"")+'><div><b>Одной общей оценкой</b><small>'+(old?"сейчас стоит "+old+", можно поменять или оценить подробно по пунктам ниже":"если некогда оценивать по пунктам")+'</small></div><div class="rate-in" id="critOld" data-v="'+old+'">'+rateBtns("critold",old,"Общая оценка")+"</div></div>";
+  list.forEach(function(c){var v=+crit[c[0]]||0,b=critBase(x,c[0]);
+    if(c[3]!==grp){grp=c[3];h+='<div class="crit-g">'+esc(grp)+"</div>"}
+    h+='<div class="crit-row"><div><b>'+esc(c[1])+' <span class="trw">'+trendHtml(v,b)+"</span></b><small>"+esc(c[2])+'</small></div><div class="rate-in" data-crit="'+c[0]+'" data-v="'+v+'" data-saved="'+v+'" data-base="'+b+'">'+rateBtns("crit",v,c[1])+"</div></div>"});
+  if(x&&x.critDate)h+='<p class="hint">Оценка обновлена '+esc(dShort(x.critDate))+"</p>";
+  if(hist.length){var names={};list.forEach(function(c){names[c[0]]=c[1]});
+    h+='<details class="crit-hist"><summary class="hint">История оценок ('+hist.length+")</summary>"+hist.slice().reverse().map(function(e){var c=e.c||{},a=critAvg(c)||+e.r||0;
+      return '<div class="ch-i"><b>'+esc(dShort(e.d))+"</b> ★ "+esc(rateTxt(a)||"—")+'<span class="r-sub"> '+esc(Object.keys(c).filter(function(k){return names[k]}).map(function(k){return names[k].toLowerCase()+" "+c[k]}).join(", "))+"</span></div>"}).join("")+"</details>"}
+  return h+"</div>"}
+function critRead(){var o={};$("panel").querySelectorAll("[data-crit]").forEach(function(e){var v=+e.dataset.v;if(v)o[e.dataset.crit]=v});return o}
+function critLive(){var c=critRead(),has=Object.keys(c).length,old=$("critOld");
+  if(old)old.closest(".crit-row").hidden=!!has;
+  $("panel").querySelectorAll("[data-crit]").forEach(function(e){var v=+e.dataset.v,s=+e.dataset.saved,b=v!==s&&s?s:+e.dataset.base;e.closest(".crit-row").querySelector(".trw").innerHTML=trendHtml(v,b)});
+  var a=has?critAvg(c):(old?+old.dataset.v:0);$("critAvg").textContent=a?rateTxt(a)+" из 5":"не оценён"}
+function critSame(a,b){a=a||{};b=b||{};var ks={};Object.keys(a).concat(Object.keys(b)).forEach(function(k){ks[k]=1});return Object.keys(ks).every(function(k){return (+a[k]||0)===(+b[k]||0)})}
+/* fill crit, rating and critDate of a record being saved; an old single rating stays until criteria are set */
+function critApply(o,prev){var c=critRead();prev=prev||{};var ov=$("critOld")?+$("critOld").dataset.v||0:0;
+  var had=critAvg(prev.crit)?{c:prev.crit}:(+prev.rating?{r:+prev.rating}:null),hist=(prev.critHist||[]).slice();
+  if(Object.keys(c).length){o.crit=c;o.rating=Math.round(critAvg(c))}
+  else{delete o.crit;o.rating=ov}
+  var changed=Object.keys(c).length?!critSame(c,prev.crit):(critAvg(prev.crit)?true:ov!==(+prev.rating||0));
+  /* every change of the score keeps the previous one, so the card shows what got better or worse */
+  if(changed&&had){had.d=prev.critDate||prev.updated||prev.created||Date.now();hist.push(had)}
+  if(hist.length)o.critHist=hist.slice(-30);else delete o.critHist;
+  if(changed&&(Object.keys(c).length||ov))o.critDate=Date.now();else if(prev.critDate&&(Object.keys(c).length||ov))o.critDate=prev.critDate;else delete o.critDate;
+  return o}
+
 /* one work: who does it and for how much, cheapest first */
 function openWork(work){
   var name=canonName(work),k=ck(work),qs=quotesFor(work);
@@ -1017,7 +1076,7 @@ function openWork(work){
     '<div class="field"><span>Кто делает эту работу'+(qs.length>1?", от дешёвой цены к дорогой":"")+" · "+qs.length+"</span>"+
     (qs.length?qs.map(function(q,i){var c=q.c,stt=c.status||"new",ph=(c.phones||[])[0];
       return '<div class="mq"><div><span class="mq-rank'+(i===0&&same&&qs.length>1&&firstNum(q.p.price)!=null?" top":"")+'">'+(i+1)+'</span><button type="button" class="linkish" data-act="open" data-id="'+esc(c.id)+'">'+esc(c.name)+'</button> <span class="st '+esc(stt)+'">'+STATUS[stt]+"</span>"+
-        '<div class="r-sub" style="margin-left:26px">'+(ph?'<button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(ph)+'">'+fmtPhone(ph)+"</button>":"телефон не указан")+(c.city?" · "+esc(c.city):"")+(c.rating?" · оценка "+c.rating:"")+"</div>"+
+        '<div class="r-sub" style="margin-left:26px">'+(ph?'<button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(ph)+'">'+fmtPhone(ph)+"</button>":"телефон не указан")+(c.city?" · "+esc(c.city):"")+(rateOf(c)?" · ★ "+rateTxt(rateOf(c)):"")+"</div>"+
         (nkey(q.p.work)!==nkey(name)?'<div class="mq-n" style="margin-left:26px">у него записано: «'+esc(q.p.work)+"»</div>":"")+
         (q.p.note?'<div class="mq-n" style="margin-left:26px">'+esc(q.p.note)+"</div>":"")+
         '</div><div class="qcell"><div class="pc">'+esc(priceText(q.p)||"—")+"</div>"+(q.p.date?'<div class="pd">с '+esc(dRu(q.p.date))+"</div>":"")+"</div></div>"}).join(""):'<p class="hint">Пока никто из подрядчиков не указал цену на эту работу.</p>')+
@@ -1038,13 +1097,14 @@ function openContractor(id){
     '<div class="grid2"><label class="field"><span>Телефоны</span><input class="inp mono" id="fPhones" inputmode="tel" value="'+esc((d.phones||[]).map(fmtPhone).join(", "))+'" placeholder="+7 918 000-00-00"></label>'+
     '<label class="field"><span>Город или район</span><input class="inp" id="fCity" list="cityDl" value="'+esc(d.city||"")+'"><datalist id="cityDl">'+cities.map(function(x){return '<option value="'+esc(x)+'">'}).join("")+"</datalist></label></div>"+
     '<div class="grid2"><label class="field"><span>Статус</span><select class="inp" id="fStatus">'+Object.keys(STATUS).map(function(k){return '<option value="'+k+'"'+((d.status||"new")===k?" selected":"")+">"+STATUS[k]+"</option>"}).join("")+"</select></label>"+
-    '<div class="field"><span>Оценка</span><div class="rate-in" id="fRating" data-v="'+(d.rating||0)+'">'+[1,2,3,4,5].map(function(n){return '<button type="button" data-act="rate" data-n="'+n+'" class="'+(n<=(d.rating||0)?"on":"")+'" aria-label="Оценка '+n+'">'+n+"</button>"}).join("")+"</div></div></div>"+
+    '<div class="field"><span>Общая оценка</span><div class="crit-sum">'+(rateOf(d)?starHtml(d):'<span class="r-sub">не оценён, оценки по пунктам ниже</span>')+"</div></div></div>"+
     '<div class="field"><span>'+(pmode()?"Направление":"Виды работ")+'</span>'+cats+"</div>"+
     '<label class="field"><span>Специализация</span><input class="inp" id="fSpec" value="'+esc(d.spec||"")+'" placeholder="Например: фальц, автобур, бурение на воду"></label>'+
     '<div class="grid2"><label class="field"><span>Оформление</span><select class="inp" id="fForm">'+FORMS.map(function(f){return '<option value="'+f+'"'+((d.form||"")===f?" selected":"")+">"+(f||"Не указано")+"</option>"}).join("")+"</select></label>"+
     '<label class="field"><span>НДС</span><select class="inp" id="fVat">'+VATS.map(function(f){return '<option value="'+f+'"'+((d.vat||"")===f?" selected":"")+">"+(f||"Не указано")+"</option>"}).join("")+"</select></label></div>"+
     '<div class="grid2"><label class="field"><span>Бригада и техника</span><input class="inp" id="fCrew" value="'+esc(d.crew||"")+'" placeholder="4 человека, своя опалубка"></label>'+
     '<label class="field"><span>Наши объекты</span><input class="inp" id="fObjects" value="'+esc(d.objects||"")+'" placeholder="Где уже работал у нас"></label></div>'+
+    critBox(pmode()?CRIT_P:CRIT_C,c)+
     '<label class="field"><span>Заметка</span><textarea class="inp" id="fNote" placeholder="Качество, сроки, как с ним работать">'+esc(d.note||"")+"</textarea></label>"+
     filesBox("c",c?c.id:"",c?c.files:[])+
     '<div class="field price-box"><span>Прайс подрядчика · <b id="fPriceCount">'+(d.prices||[]).length+'</b></span>'+
@@ -1071,8 +1131,9 @@ function openContractor(id){
       else o.date=nd;
       prices.push(o)}});
     var o={name:name,spec:$("fSpec").value.trim(),cats:Array.from($("panel").querySelectorAll('[name=cat]:checked')).map(function(x){return x.value}),city:fixCity($("fCity").value),phones:phones,
-      form:$("fForm").value,vat:$("fVat").value,crew:$("fCrew").value.trim(),rating:+$("fRating").dataset.v||0,status:$("fStatus").value,objects:$("fObjects").value.trim(),note:$("fNote").value.trim(),prices:prices,
+      form:$("fForm").value,vat:$("fVat").value,crew:$("fCrew").value.trim(),rating:0,status:$("fStatus").value,objects:$("fObjects").value.trim(),note:$("fNote").value.trim(),prices:prices,
       created:(c&&c.created)||Date.now(),updated:Date.now()};
+    critApply(o,c);
     $("pSave").disabled=true;
     try{await putContractor(id||newId(),o);closePanel();toast("Сохранено")}catch(e){$("pSave").disabled=false;toast(failMsg(e))}
   }});
@@ -1243,7 +1304,7 @@ function openPasswd(){
 async function exportCsv(){
   var cell=function(v){v=String(v==null?"":v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var rows=[["Подрядчик","Виды работ","Специализация","Город","Телефоны","Статус","Оценка","Оформление","НДС","Бригада и техника","Наши объекты","Заметка","Расценки"]];
-  S.list.slice().sort(function(a,b){return norm(a.name).localeCompare(norm(b.name),"ru")}).forEach(function(c){rows.push([c.name,(c.cats||[]).map(function(x){var k=catById(x);return k?k.name:""}).filter(Boolean).join(", "),c.spec,c.city,(c.phones||[]).map(fmtPhone).join(", "),STATUS[c.status||"new"],c.rating||"",c.form,c.vat,c.crew,c.objects,c.note,(c.prices||[]).map(function(p){return p.work+": "+priceText(p)}).join(" | ")])});
+  S.list.slice().sort(function(a,b){return norm(a.name).localeCompare(norm(b.name),"ru")}).forEach(function(c){rows.push([c.name,(c.cats||[]).map(function(x){var k=catById(x);return k?k.name:""}).filter(Boolean).join(", "),c.spec,c.city,(c.phones||[]).map(fmtPhone).join(", "),STATUS[c.status||"new"],rateTxt(rateOf(c)),c.form,c.vat,c.crew,c.objects,c.note,(c.prices||[]).map(function(p){return p.work+": "+priceText(p)}).join(" | ")])});
   var csv="﻿"+rows.map(function(r){return r.map(cell).join(";")}).join("\r\n");
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="reestr-podryadchikov-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
 }
@@ -1458,6 +1519,7 @@ function openSupplier(id){
     '<label class="field"><span>Телефоны</span><input class="inp mono" id="fPhones" inputmode="tel" value="'+esc((d.phones||[]).map(fmtPhone).join(", "))+'" placeholder="+7 918 000-00-00"></label>'+
     '<div class="field"><span>Каналы связи</span><div class="chips">'+CHANNELS.map(function(c){return '<label class="tog"><input type="checkbox" name="sch" value="'+c+'"'+((d.channels||[]).indexOf(c)>=0?" checked":"")+"><span>"+c+"</span></label>"}).join("")+"</div></div>"+
     '<div class="field"><span>Категории материалов</span>'+catChips(d.cats||[])+'<input class="inp" id="fNewCat" placeholder="Новая категория, если нужной нет"></div>'+
+    critBox(CRIT_S,x)+
     '<label class="field"><span>Заметка</span><textarea class="inp" id="fNote" placeholder="Условия, менеджер, что важно знать">'+esc(d.note||"")+"</textarea></label>"+
     filesBox("s",x?id:"",x?x.files:[])+
     supPriceBox(id||"")+
@@ -1472,6 +1534,7 @@ function openSupplier(id){
     var cats=Array.from($("panel").querySelectorAll("[name=scat]:checked")).map(function(i){return i.value}),nc=$("fNewCat").value.trim();
     if(nc){var ex=S.mcats.filter(function(c){return norm(c)===norm(nc)})[0];nc=ex||nc;if(cats.indexOf(nc)<0)cats.push(nc)}
     var o={name:name,phones:phones,channels:Array.from($("panel").querySelectorAll("[name=sch]:checked")).map(function(i){return i.value}),cats:cats,note:$("fNote").value.trim(),created:(x&&x.created)||Date.now(),updated:Date.now()};
+    critApply(o,x);if(!o.rating)delete o.rating;
     var col=spCollect();if(col.bad){showWarn("Цена у «"+esc(col.bad)+"» должна быть числом, например 18900 или 31994,66.");return}
     col.ops.forEach(function(op){if(op.cat)op.cat=canonCat(op.cat);else if(!op.mat)op.cat=cats[0]||""});
     $("pSave").disabled=true;var nid=id||newId(),pn=0;
@@ -1490,7 +1553,7 @@ function matCompareHtml(id){
   cs.sort(function(a,b){return key(a)-key(b)});var bc=bestIdx(cs,"cash"),bv=bestIdx(cs,"vat");
   if(!cs.length)return '<p class="hint">Цен на этот материал пока нет. Нажмите «Добавить цену».</p>';
   return cs.map(function(c,i){var x=S.supIx[c.sup]||{name:"Поставщик удалён"},ph=(x.phones||[])[0],note=c.last&&c.last.raw&&c.last.amount!=null?c.last.raw:"";
-    return '<div class="mq"><div><span class="mq-rank'+(i===0&&key(c)<1e15?" top":"")+'">'+(i+1)+'</span><button type="button" class="linkish" data-act="sopen" data-id="'+esc(c.sup)+'">'+esc(x.name)+"</button>"+
+    return '<div class="mq"><div><span class="mq-rank'+(i===0&&key(c)<1e15?" top":"")+'">'+(i+1)+'</span><button type="button" class="linkish" data-act="sopen" data-id="'+esc(c.sup)+'">'+esc(x.name)+"</button>"+(rateOf(x)?' <span class="stars">★ '+rateTxt(rateOf(x))+"</span>":"")+
       (ph?'<div class="r-sub" style="margin-left:26px"><button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(ph)+'">'+fmtPhone(ph)+"</button></div>":"")+(c.last&&c.last.delivery?'<div class="mq-n" style="margin-left:26px">доставка: '+esc(c.last.delivery)+"</div>":"")+(note?'<div class="mq-n clamp" style="margin-left:26px" title="'+esc(note)+'">'+esc(note.replace(/\s*\n+\s*/g," · ").replace(/(· )?-{2,}( ·)?/g," | "))+"</div>":"")+
       '</div><div class="qcell">'+pCell(c,i===bc,i===bv)+"</div></div>"}).join("");
 }
@@ -1746,11 +1809,12 @@ function renderSupply(){
   list.sort(function(a,b){var na=isM?matLabel(a.m):a.x.name,nb=isM?matLabel(b.m):b.x.name,byName=norm(na).localeCompare(norm(nb),"ru",{numeric:true});
     if(so==="new"){var ta=a.last?pTime(a.last):0,tb=b.last?pTime(b.last):0;return tb-ta||byName}
     if(so==="many")return (isM?b.cs.length-a.cs.length:b.n-a.n)||byName;
+    if(so==="rating"&&!isM)return rateOf(b.x)-rateOf(a.x)||byName;
     return byName});
   var title=mc==="all"?(isM?"Все материалы":"Все поставщики"):mc==="none"?"Без категории":mc;
   var h='<div class="tools"><h2>'+esc(title)+"<small>Показано "+list.length+" из "+info.length+(S.sq?" · поиск: «"+esc(S.sq)+"»":"")+"</small></h2>"+
     '<select class="inp rail-select" id="mcatSel" aria-label="Категория">'+opts+"</select>"+
-    '<select class="inp" id="msortSel" aria-label="Сортировка"><option value="name"'+(so==="name"?" selected":"")+'>По названию</option><option value="new"'+(so==="new"?" selected":"")+'>Недавно обновлённые</option><option value="many"'+(so==="many"?" selected":"")+">"+(isM?"Больше поставщиков":"Больше позиций")+"</option></select></div>"+seg;
+    '<select class="inp" id="msortSel" aria-label="Сортировка"><option value="name"'+(so==="name"?" selected":"")+'>По названию</option><option value="new"'+(so==="new"?" selected":"")+'>Недавно обновлённые</option><option value="many"'+(so==="many"?" selected":"")+">"+(isM?"Больше поставщиков":"Больше позиций")+"</option>"+(isM?"":'<option value="rating"'+(so==="rating"?" selected":"")+">По оценке</option>")+"</select></div>"+seg;
   if(isM)h+='<div class="seg">'+[["all","Все"],["with","С ценами"],["without","Без цен"]].map(function(x){return '<button class="pill" data-act="mpr" data-v="'+x[0]+'" aria-pressed="'+((S.mpr||"all")===x[0])+'">'+x[1]+"</button>"}).join("")+"</div>";
   if(!list.length){h+='<div class="list"><div class="empty"><b>Ничего не найдено</b>'+(S.sq?"Попробуйте написать короче, например только «арматура» или «бетон».":"В этой категории пока пусто.")+
       '<div class="btnrow" style="justify-content:center;margin-top:14px">'+(isM?'<button class="btn" data-act="addmat">Добавить материал</button><button class="btn primary" data-act="addprice">Добавить цену</button>':'<button class="btn primary" data-act="addsup">Добавить поставщика</button>')+"</div></div></div>"}
@@ -1765,7 +1829,7 @@ function renderSupply(){
   } else {
     h+='<div class="list"><div class="row head sup3"><div>Поставщик</div><div>Что продаёт</div><div>Позиций</div><div class="r-date">Прайс</div><div class="r-phones">Телефон</div></div>'+list.map(function(r){var x=r.x,phs=x.phones||[];
       var ph=phs.length?'<button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(phs[0])+'" title="Нажмите, чтобы скопировать">'+fmtPhone(phs[0])+"</button>"+(phs.length>1?"<em>+"+(phs.length-1)+"</em>":""):'<span class="r-sub">нет телефона</span>';
-      return '<div class="row sup3" data-act="sopen" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="r-name" title="'+esc(x.name+(x.note?" — "+x.note:""))+'"><b>'+esc(x.name)+"</b>"+(x.note?"<span>"+esc(x.note)+"</span>":"")+"</div>"+
+      return '<div class="row sup3" data-act="sopen" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="r-name" title="'+esc(x.name+(x.note?" — "+x.note:""))+'"><b>'+esc(x.name)+"</b>"+(rateOf(x)?' <span class="stars">★ '+rateTxt(rateOf(x))+"</span>":"")+(x.note?"<span>"+esc(x.note)+"</span>":"")+"</div>"+
         '<div class="r-types" title="'+esc(r.allCats.join(", "))+'">'+(r.allCats.length?"<span>"+esc(r.allCats.join(", "))+"</span>":'<span class="r-sub">не указано</span>')+"</div>"+
         '<div class="r-cnt">'+(r.n?r.n+" поз.":'<span class="r-sub">нет цен</span>')+'</div><div class="r-date">'+esc(lastTxt(r.last))+'</div><div class="r-phones">'+ph+"</div></div>"}).join("")+"</div>";
   }
@@ -2028,6 +2092,8 @@ document.addEventListener("click",async function(ev){
   else if(a==="sview"){S.sview=el.dataset.v;S.scat="all";render()}
   else if(a==="sopen"){ev.stopPropagation();openSupplier(el.dataset.id)}
   else if(a==="mopen"){openMaterial(el.dataset.id)}
+  else if(a==="crit"||a==="critold"){var cb=el.closest(".rate-in"),cn=+el.dataset.n;if(+cb.dataset.v===cn)cn=0;cb.dataset.v=cn;cb.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",+b.dataset.n<=cn)});
+    if(S.ctx)S.ctx.dirty=true;critLive()}
   else if(a==="mjump"){openMaterial(el.dataset.id)}
   else if(a==="wjump"){openWork(el.dataset.w)}
   else if(a==="wcmp"){var wids=(S.ctx&&S.ctx.wids)||[];S.cmp=wids.slice(0,6);S.cmpQ=(S.ctx&&S.ctx.wname)||"";ls("rp.cmp",JSON.stringify(S.cmp));closePanel();S.tab="rates";S.rview="cmp";render();window.scrollTo(0,0)}
