@@ -440,6 +440,13 @@ tr.qrow td.qp{font-weight:500}
 /* long names wrap instead of being cut with «…» */
 .row.mat>.r-name,.row.sup3>.r-name,.row.mat>.r-types,.row.sup3>.r-types,.row.sup3>*:nth-child(2),.row.mat>*:nth-child(2){white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .rail-i span{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+/* rows grow with their text instead of spilling over the next row; a long note takes two lines, the full text is in the card */
+.row:not(.head){height:auto;min-height:var(--rowh);padding-block:8px}
+@media (max-width:900px){.row:not(.head){padding-block:12px}}
+.rail-i,.stage-h{height:auto;min-height:40px;padding-block:6px}
+.stage-b .rail-i{height:auto;min-height:36px}
+.r-name .r-note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0 0;font-size:13px}
+@media (max-width:900px){.sx-hi{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.sx-hi>*{min-width:0;overflow-wrap:anywhere}}
 .crit-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .crit-row b{font-weight:500;font-size:14px;display:block}
 .crit-row small{color:var(--muted);font-size:12.5px}
@@ -1866,7 +1873,7 @@ function renderSupply(){
   } else {
     h+='<div class="list"><div class="row head sup3"><div>Поставщик</div><div>Что продаёт</div><div>Позиций</div><div class="r-date">Прайс</div><div class="r-phones">Телефон</div></div>'+list.map(function(r){var x=r.x,phs=x.phones||[];
       var ph=phs.length?'<button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(phs[0])+'" title="Нажмите, чтобы скопировать">'+fmtPhone(phs[0])+"</button>"+(phs.length>1?"<em>+"+(phs.length-1)+"</em>":""):'<span class="r-sub">нет телефона</span>';
-      return '<div class="row sup3" data-act="sopen" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="r-name" title="'+esc(x.name+(x.note?" — "+x.note:""))+'"><b>'+esc(x.name)+"</b>"+banTag(x)+(rateOf(x)?' <span class="stars">★ '+rateTxt(rateOf(x))+"</span>":"")+(x.note?"<span>"+esc(x.note)+"</span>":"")+"</div>"+
+      return '<div class="row sup3" data-act="sopen" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="r-name" title="'+esc(x.name+(x.note?" — "+x.note:""))+'"><b>'+esc(x.name)+"</b>"+banTag(x)+(rateOf(x)?' <span class="stars">★ '+rateTxt(rateOf(x))+"</span>":"")+(x.note?'<span class="r-note">'+esc(x.note)+"</span>":"")+"</div>"+
         '<div class="r-types" title="'+esc(r.allCats.join(", "))+'">'+(r.allCats.length?"<span>"+esc(r.allCats.join(", "))+"</span>":'<span class="r-sub">не указано</span>')+"</div>"+
         '<div class="r-cnt">'+(r.n?r.n+" поз.":'<span class="r-sub">нет цен</span>')+'</div><div class="r-date">'+esc(lastTxt(r.last))+'</div><div class="r-phones">'+ph+"</div></div>"}).join("")+"</div>";
   }
