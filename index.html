@@ -468,6 +468,39 @@ tr.qrow td.qp{font-weight:500}
 @media (max-width:1200px){.chlist{max-height:260px}}
 </style>
 
+<style>
+/* ---------- Запросы КП ---------- */
+.kp-lot{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.kp-lot.closed{opacity:.85}
+.kp-lh{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:12px 14px;background:var(--raise);border-bottom:1px solid var(--line)}
+.kp-lh b{font-size:16px;font-weight:600}
+.kp-lh small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.kp-kind{display:inline-block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);background:var(--soft);border-radius:6px;padding:2px 6px;margin-right:8px;vertical-align:2px}
+.kp-items{padding:8px 14px;font-size:14px;line-height:1.5;border-bottom:1px solid var(--line)}
+.kp-r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;align-items:end;padding:10px 14px;border-top:1px solid var(--line)}
+.kp-r:first-of-type{border-top:0}
+.kp-r.bad{background:var(--bad-bg)}
+.kp-r.warn{background:var(--warn-bg)}
+.kp-r.ok{background:var(--ok-bg)}
+.kp-who{grid-column:1/span 2;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0;align-self:center}
+.kp-who b{font-weight:500;overflow-wrap:anywhere}
+.kp-link{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
+.kp-new{font-size:11px;color:var(--warn);font-weight:600}
+.kp-al{font-size:12px;font-weight:600;color:var(--bad)}
+.kp-r.warn .kp-al{color:var(--warn)}
+.kp-f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.kp-f>span{font-size:12px;color:var(--muted)}
+.kp-f .inp{min-height:36px;height:36px;padding:4px 8px;font-size:14px}
+.kp-act{grid-column:3/span 2;display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap;align-self:center}
+.kp-q{font-size:13px;font-weight:600;color:var(--warn)}
+.kp-pick{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-height:300px;overflow-y:auto}
+.kp-pick:empty{display:none}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font-size:13px;cursor:pointer}
+@media (max-width:860px){
+  .kp-r{grid-template-columns:1fr 1fr;align-items:start}
+  .kp-who,.kp-act{grid-column:1/-1;justify-content:flex-start}
+}
+</style>
 </head>
 <body>
 <div id="auth" class="auth">
@@ -485,6 +518,7 @@ tr.qrow td.qp{font-weight:500}
       <button class="tab" role="tab" data-act="tab" data-tab="partners" aria-selected="false">Партнёры</button>
       <button class="tab" role="tab" data-act="tab" data-tab="rates" aria-selected="false">Расценки</button>
       <button class="tab" role="tab" data-act="tab" data-tab="supply" aria-selected="false">Поставщики</button>
+      <button class="tab" role="tab" data-act="tab" data-tab="kp" aria-selected="false">Запросы КП</button>
     </div>
     <input id="q" class="inp search" type="search" placeholder="Поиск: имя, телефон, город, заметка" autocomplete="off">
     <div class="bar-actions">
@@ -736,10 +770,11 @@ function render(){
   if($("app").hidden)return;
   document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",String(t.dataset.tab===S.tab))});
   $("wrap").classList.toggle("one",S.tab==="rates");$("rail").hidden=S.tab==="rates";
-  var sp=S.tab==="supply";document.querySelectorAll("[data-for]").forEach(function(b){b.hidden=(b.dataset.for==="s")!==sp});
+  var sp=S.tab==="supply",kpm=S.tab==="kp";document.querySelectorAll("[data-for]").forEach(function(b){b.hidden=kpm||(b.dataset.for==="s")!==sp});$("q").hidden=kpm;
   var qv=sp?(S.sq||""):(S.q||"");if($("q").value!==qv)$("q").value=qv;
   $("q").placeholder=sp?"Поиск: материал, поставщик, телефон":"Поиск: имя, телефон, город, заметка";
   if(sp){renderSupply();return}
+  if(kpm){renderKp();return}
   if(S.tab==="rates"){renderRates();return}
   var m=counts(),ML=modeList(),P=pmode(),WHO=P?"партнёры":"подрядчики",curStage=S.cat.indexOf("st:")===0?S.cat.slice(3):((catById(S.cat)||{}).stage||"");
   if(P)S.open.s9=true;
@@ -2047,6 +2082,177 @@ function sxHistory(){
     ((S.slog||[]).length?S.slog.slice(0,60).map(function(e){return '<div class="sx-le"><b>'+esc(e.a)+"</b><p>"+esc(e.d)+"</p><small>"+new Date(e.t).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+"</small></div>"}).join(""):'<p class="sx-sub" style="color:#cbd5e1">Здесь появятся добавления и удаления.</p>')+"</aside></div>";
   return h;
 }
+
+/* ---------- Запросы КП: проекты → позиции (материал / вид работ) → запросы исполнителям. Хранится в d.kp того же зашифрованного файла ---------- */
+var KPS=[["new","Не отправлено"],["sent","Отправлено, ждём срок"],["prom","Обещал прислать"],["got","КП получено"],["fwd","Передано руководителю"],["ref","Отказ / не актуально"]];
+var KPN={};KPS.forEach(function(x){KPN[x[0]]=x[1]});
+function kp0(d){if(!d.kp||typeof d.kp!=="object")d.kp={};var k=d.kp;["projects","lots","reqs"].forEach(function(x){if(!k[x]||typeof k[x]!=="object")k[x]={}});if(!Array.isArray(k.log))k.log=[];return k}
+function kpData(){var k=(S.data&&S.data.kp)||{};return{projects:k.projects||{},lots:k.lots||{},reqs:k.reqs||{}}}
+function kpLog(k,a,det){k.log.unshift({t:Date.now(),a:a,d:String(det||"").slice(0,300)});if(k.log.length>300)k.log.length=300}
+function kpToday(){return todayISO()}
+function kpDays(iso){return iso?Math.floor((new Date(kpToday()+"T00:00:00")-new Date(iso+"T00:00:00"))/864e5):0}
+function kpIsOpen(r){return r.status!=="fwd"&&r.status!=="ref"}
+/* что требует внимания по запросу */
+function kpAlarm(r){
+  if(r.status==="new")return "не отправлено";
+  if(r.status==="sent"&&r.sentAt&&kpDays(r.sentAt)>=2)return "срок не назвал";
+  if(r.status==="prom"&&r.promiseDate&&kpDays(r.promiseDate)>0)return "просрочено";
+  if(r.status==="got")return "передать руководителю";
+  if(!r.ref&&(r.status==="got"||r.status==="fwd")&&!r.reg)return "внести в реестр?";
+  return "";
+}
+function kpLotReqs(lid){var D=kpData();return Object.keys(D.reqs).filter(function(id){return D.reqs[id].lid===lid}).map(function(id){return Object.assign({},D.reqs[id],{id:id})}).sort(function(a,b){return (a.created||0)-(b.created||0)})}
+function kpLotClosed(l,rs){if(l.closed)return true;return rs.length>0&&rs.every(function(r){return !kpIsOpen(r)&&!(!r.ref&&!r.reg&&(r.status==="fwd"))})}
+function kpProjLots(pid){var D=kpData();return Object.keys(D.lots).filter(function(id){return D.lots[id].pid===pid}).map(function(id){var l=Object.assign({},D.lots[id],{id:id});l.rs=kpLotReqs(id);l.isClosed=kpLotClosed(l,l.rs);return l}).sort(function(a,b){return (a.created||0)-(b.created||0)})}
+function kpRefName(r){if(!r.ref)return null;var x=r.ref.t==="s"?S.supIx[r.ref.id]:S.list.filter(function(c){return c.id===r.ref.id})[0];return x||null}
+
+function renderKp(){
+  var D=kpData(),pids=Object.keys(D.projects).sort(function(a,b){return (D.projects[b].created||0)-(D.projects[a].created||0)});
+  $("wrap").classList.remove("one");$("rail").hidden=false;
+  if(S.kpP&&!D.projects[S.kpP])S.kpP=null;
+  if(!S.kpP&&pids.length)S.kpP=pids[0];
+  var rail='<button class="rail-i" data-act="kpnewp"><i></i><span>+ Новый проект</span><b></b></button><hr>'+pids.map(function(pid){var ls2=kpProjLots(pid),act=ls2.filter(function(l){return !l.isClosed}).length,al=0;ls2.forEach(function(l){if(!l.isClosed)l.rs.forEach(function(r){if(kpAlarm(r))al++})});
+    return '<button class="rail-i'+(act?"":" zero")+'" data-act="kpproj" data-id="'+esc(pid)+'" aria-current="'+(S.kpP===pid)+'"><i'+(al?' style="background:var(--warn)"':"")+'></i><span>'+esc(D.projects[pid].name)+"</span><b>"+act+"</b></button>"}).join("");
+  $("rail").innerHTML=rail;
+  if(!pids.length){$("main").innerHTML='<div class="tools"><h2>Запросы КП<small>Проект → позиции (материал или вид работ) → запросы исполнителям</small></h2></div><div class="list"><div class="empty"><b>Запросов КП пока нет</b>Их добавляет Claude после расчёта объёмов, или создайте проект вручную.<div class="btnrow" style="justify-content:center;margin-top:14px"><button class="btn primary" data-act="kpnewp">Новый проект</button></div></div></div>';return}
+  var p=D.projects[S.kpP],lots=kpProjLots(S.kpP),act=lots.filter(function(l){return !l.isClosed}),cls=lots.filter(function(l){return l.isClosed});
+  var v=S.kpV==="closed"?"closed":"active",show=v==="closed"?cls:act;
+  var psel='<select class="inp rail-select" id="kpPSel" aria-label="Проект">'+pids.map(function(id){return '<option value="'+esc(id)+'"'+(id===S.kpP?" selected":"")+">"+esc(D.projects[id].name)+"</option>"}).join("")+'<option value="__new">+ Новый проект</option></select>';
+  var h='<div class="tools"><h2>'+esc(p.name)+"<small>"+esc([p.desc||p.city,"активных позиций: "+act.length,"закрытых: "+cls.length].filter(Boolean).join(" · "))+'</small></h2>'+psel+'<button class="btn" data-act="kpeditp">Проект</button><button class="btn primary" data-act="kpnewl">+ Позиция</button></div>'+
+    '<div class="seg"><button class="pill" data-act="kpview" data-v="active" aria-pressed="'+(v==="active")+'">Активные ('+act.length+')</button><button class="pill" data-act="kpview" data-v="closed" aria-pressed="'+(v==="closed")+'">Закрытые ('+cls.length+")</button></div>";
+  if(!show.length)h+='<div class="list"><div class="empty"><b>'+(v==="closed"?"Закрытых позиций пока нет":"Активных позиций нет")+"</b>"+(v==="closed"?"Позиция закрывается сама, когда по всем исполнителям КП передано руководителю или отмечен отказ. Или кнопкой «Закрыть позицию».":"Все запросы по проекту закрыты.")+"</div></div>";
+  show.forEach(function(l){h+=kpLotHtml(l)});
+  $("main").innerHTML=h;
+}
+function kpLotHtml(l){
+  var items=(l.items||[]).map(function(it){return esc(it.name+(it.spec?" "+it.spec:""))+(it.qty!=null&&it.qty!==""?" — "+esc(String(it.qty).replace(".",","))+" "+esc(it.unit||""):" — объём уточняем")}).join("<br>");
+  var open=!!(S.kpOpen||{})[l.id];
+  var h='<section class="kp-lot'+(l.isClosed?" closed":"")+'"><div class="kp-lh"><div><span class="kp-kind">'+(l.kind==="work"?"Работы":"Материал")+"</span><b>"+esc(l.title)+"</b>"+
+    '<small>'+l.rs.length+" "+plural(l.rs.length,"исполнитель","исполнителя","исполнителей")+((l.items||[]).length?' · <button type="button" class="linkbtn" data-act="kptogl" data-id="'+esc(l.id)+'">'+(open?"скрыть объёмы":"объёмы ("+l.items.length+")")+"</button>":"")+"</small></div>"+
+    '<div class="btnrow"><button class="btn small" data-act="kpaddr" data-id="'+esc(l.id)+'">+ Исполнитель</button>'+
+    (l.isClosed?(l.closed?'<button class="btn small" data-act="kpreopen" data-id="'+esc(l.id)+'">Вернуть в активные</button>':""):'<button class="btn small" data-act="kpclose" data-id="'+esc(l.id)+'">Закрыть позицию</button>')+
+    '<button class="btn small ghost" data-act="kpedl" data-id="'+esc(l.id)+'">Изменить</button></div></div>'+
+    (open&&items?'<div class="kp-items">'+items+"</div>":"")+(l.closeNote?'<p class="hint" style="padding:0 14px 8px">'+esc(l.closeNote)+"</p>":"");
+  if(!l.rs.length)h+='<p class="hint" style="padding:10px 14px">Исполнителей пока нет. Нажмите «+ Исполнитель».</p>';
+  l.rs.forEach(function(r){var al=kpAlarm(r),ph=(r.phones||[])[0],x=kpRefName(r);
+    h+='<div class="kp-r'+(al==="просрочено"||al==="срок не назвал"?" bad":al?" warn":r.status==="fwd"?" ok":"")+'" data-rid="'+esc(r.id)+'">'+
+      '<div class="kp-who"><b'+(x?' data-act="'+(r.ref.t==="s"?"sopen":"open")+'" data-id="'+esc(r.ref.id)+'" class="kp-link"':"")+">"+esc(r.name)+"</b>"+(r.ref?"":'<span class="kp-new">нет в реестре</span>')+
+        (ph?'<button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(ph)+'">'+fmtPhone(ph)+"</button>":'<span class="r-sub">нет телефона</span>')+
+        (al?'<span class="kp-al">'+esc(al)+"</span>":"")+"</div>"+
+      '<label class="kp-f"><span>Статус</span><select class="inp" data-kp="status">'+KPS.map(function(s){return '<option value="'+s[0]+'"'+(r.status===s[0]?" selected":"")+">"+s[1]+"</option>"}).join("")+"</select></label>"+
+      '<label class="kp-f"><span>Что ответил о сроке</span><input class="inp" data-kp="promise" value="'+esc(r.promise||"")+'" placeholder="до вечера, через день…"></label>'+
+      '<label class="kp-f kp-d"><span>Обещал к</span><input class="inp" type="date" data-kp="promiseDate" value="'+esc(r.promiseDate||"")+'"></label>'+
+      '<label class="kp-f kp-n"><span>Заметка</span><input class="inp" data-kp="note" value="'+esc(r.note||"")+'" placeholder="цена, условия…"></label>'+
+      '<div class="kp-act">'+(r.text?'<button type="button" class="btn small" data-act="kpcopy" data-id="'+esc(r.id)+'">Текст запроса</button>':"")+
+        (!r.ref&&(r.status==="got"||r.status==="fwd")&&!r.reg?'<span class="kp-q">В реестр?</span><button type="button" class="btn small primary" data-act="kpreg" data-v="yes" data-id="'+esc(r.id)+'">Да</button><button type="button" class="btn small" data-act="kpreg" data-v="no" data-id="'+esc(r.id)+'">Нет</button>':"")+
+        '<button type="button" class="btn small ghost" data-act="kpdelr" data-id="'+esc(r.id)+'" title="Убрать исполнителя из позиции">✕</button></div></div>'});
+  return h+"</section>";
+}
+/* сохранение одного поля запроса */
+async function kpSetField(rid,f,val){
+  try{await mutate(function(d){var k=kp0(d),r=k.reqs[rid];if(!r)throw{code:"net"};var old=r[f]||"";if(old===val)return;r[f]=val;var now=Date.now();r.updated=now;
+    if(f==="status"){var t=kpToday();if(val==="sent"&&!r.sentAt)r.sentAt=t;if(val==="got"&&!r.gotAt)r.gotAt=t;if(val==="fwd"&&!r.fwdAt){r.fwdAt=t;if(!r.gotAt)r.gotAt=t}
+      if(val!=="new"&&!r.sentAt)r.sentAt=t}
+    if(f==="promiseDate"&&val&&(r.status==="new"||r.status==="sent")){r.status="prom";if(!r.sentAt)r.sentAt=kpToday()}
+    if(f==="promise"&&val&&(r.status==="new"||r.status==="sent")){r.status="prom";if(!r.sentAt)r.sentAt=kpToday();var pd=kpGuessDate(val);if(pd&&!r.promiseDate)r.promiseDate=pd}
+    r.hist=(r.hist||[]).concat([{t:now,f:f,v:String(val).slice(0,100)}]).slice(-50);
+    var l=k.lots[r.lid];kpLog(k,"Запрос КП",(l?l.title+": ":"")+r.name+" — "+(f==="status"?KPN[val]:val))});
+    render()}catch(e){toast(failMsg(e));render()}
+}
+/* «до вечера» → сегодня, «завтра», «через день/2 дня», «до 25.12» */
+function kpGuessDate(s){s=norm(s);var t=new Date(kpToday()+"T00:00:00"),add=function(n){var x=new Date(t);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+  var m=s.match(/(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?/);if(m){var y=m[3]?(m[3].length===2?"20"+m[3]:m[3]):String(t.getFullYear());return y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2)}
+  if(/сегодня|вечер|до конца дня|сейчас|час/.test(s))return add(0);if(/послезавтра/.test(s))return add(2);if(/завтра/.test(s))return add(1);
+  m=s.match(/через\s*(\d+)\s*(дн|день|дня)/);if(m)return add(+m[1]);if(/через\s*день/.test(s))return add(1);
+  m=s.match(/через\s*(\d+)\s*недел/);if(m)return add(7*m[1]);if(/через\s*недел|на следующей неделе/.test(s))return add(7);return ""}
+
+function openKpProject(pid){
+  var D=kpData(),p=pid?D.projects[pid]:{name:"",city:"",desc:""};
+  var body='<label class="field"><span>Название проекта</span><input class="inp" id="kpN" required value="'+esc(p.name)+'" placeholder="Хуракан"></label>'+
+    '<label class="field"><span>Город</span><input class="inp" id="kpC" value="'+esc(p.city||"")+'" placeholder="Сочи"></label>'+
+    '<label class="field"><span>Как называть объект в сообщениях</span><input class="inp" id="kpD" value="'+esc(p.desc||"")+'" placeholder="частный дом в Сочи"></label><div id="fWarn"></div>';
+  var foot=(pid?'<button type="button" class="btn danger" data-act="del">Удалить проект</button>':"<span></span>")+'<button class="btn primary" id="pSave">Сохранить</button>';
+  openPanel(pid?"Проект":"Новый проект",body,foot,{sdel:pid?async function(){await mutate(function(d){var k=kp0(d);Object.keys(k.lots).forEach(function(l){if(k.lots[l].pid===pid){Object.keys(k.reqs).forEach(function(r){if(k.reqs[r].lid===l)delete k.reqs[r]});delete k.lots[l]}});kpLog(k,"Удалён проект",(k.projects[pid]||{}).name);delete k.projects[pid]});S.kpP=null}:null,
+    submit:async function(){var n=$("kpN").value.trim();if(!n){showWarn("Впишите название проекта.");return}$("pSave").disabled=true;var id=pid||newId();
+      try{await mutate(function(d){var k=kp0(d),o=k.projects[id]||{created:Date.now()};o.name=n;o.city=$("kpC").value.trim();o.desc=$("kpD").value.trim();o.updated=Date.now();k.projects[id]=o;kpLog(k,pid?"Изменён проект":"Создан проект",n)});S.kpP=id;closePanel();toast("Сохранено")}catch(e){$("pSave").disabled=false;toast(failMsg(e))}}});
+}
+function openKpLot(lid){
+  var D=kpData(),l=lid?D.lots[lid]:{kind:"mat",title:"",items:[]};
+  var itemsTxt=(l.items||[]).map(function(it){return [it.name,it.spec||"",it.qty==null?"":String(it.qty).replace(".",","),it.unit||""].join(" | ")}).join("\n");
+  var body='<div class="field"><span>Что запрашиваем</span><div class="chips"><label class="tog"><input type="radio" name="kpK" value="mat"'+(l.kind!=="work"?" checked":"")+'><span>Материал</span></label><label class="tog"><input type="radio" name="kpK" value="work"'+(l.kind==="work"?" checked":"")+'><span>Работы</span></label></div></div>'+
+    '<label class="field"><span>Название позиции</span><input class="inp" id="kpT" required value="'+esc(l.title)+'" placeholder="Кирпич облицовочный / Кровельные работы"></label>'+
+    '<label class="field"><span>Объёмы (необязательно): по строке «наименование | характеристики | количество | ед.»</span><textarea class="inp" id="kpI" style="min-height:120px" placeholder="Кирпич облицовочный | М150, красный | 12000 | шт">'+esc(itemsTxt)+"</textarea></label><div id=\"fWarn\"></div>";
+  var foot=(lid?'<button type="button" class="btn danger" data-act="del">Удалить позицию</button>':"<span></span>")+'<button class="btn primary" id="pSave">Сохранить</button>';
+  openPanel(lid?"Позиция":"Новая позиция",body,foot,{sdel:lid?async function(){await mutate(function(d){var k=kp0(d);Object.keys(k.reqs).forEach(function(r){if(k.reqs[r].lid===lid)delete k.reqs[r]});kpLog(k,"Удалена позиция",(k.lots[lid]||{}).title);delete k.lots[lid]})}:null,
+    submit:async function(){var t=$("kpT").value.trim();if(!t){showWarn("Впишите название позиции, например «Кирпич» или «Кровельные работы».");return}
+      var kind=($("panel").querySelector("[name=kpK]:checked")||{}).value||"mat";
+      var items=$("kpI").value.split("\n").map(function(s){return s.trim()}).filter(Boolean).map(function(s){var a=s.split("|").map(function(x){return x.trim()});var q=a[2]?Number(a[2].replace(/\s/g,"").replace(",",".")):null;return{name:a[0],spec:a[1]||"",qty:isNaN(q)?null:q,unit:a[3]||""}});
+      $("pSave").disabled=true;var id=lid||newId(),pid=S.kpP;
+      try{await mutate(function(d){var k=kp0(d),o=k.lots[id]||{pid:pid,created:Date.now(),closed:0};o.kind=kind;o.title=t;o.items=items;o.updated=Date.now();k.lots[id]=o;kpLog(k,lid?"Изменена позиция":"Новая позиция",t)});closePanel();toast("Сохранено");if(!lid)openKpAddReq(id)}catch(e){$("pSave").disabled=false;toast(failMsg(e))}}});
+}
+/* добавить исполнителя: из реестра или новый контакт */
+function openKpAddReq(lid){
+  var l=kpData().lots[lid];if(!l)return;var isW=l.kind==="work";
+  var body='<p class="hint">Позиция: <b>'+esc(l.title)+'</b>. Найдите '+(isW?"подрядчика":"поставщика")+' в реестре или впишите новый контакт.</p>'+
+    '<label class="field"><span>Поиск в реестре</span><input class="inp" id="kpS" placeholder="имя, телефон, категория" autocomplete="off"></label><div id="kpSL" class="kp-pick"></div>'+
+    '<hr><p class="hint">Нет в реестре? Впишите вручную, он будет помечен «нет в реестре».</p>'+
+    '<label class="field"><span>Имя / название</span><input class="inp" id="kpRN" placeholder="ООО Кирпичный двор"></label>'+
+    '<label class="field"><span>Телефон</span><input class="inp mono" id="kpRP" inputmode="tel" placeholder="+7 918 000-00-00"></label><div id="fWarn"></div>';
+  var foot='<span></span><button class="btn primary" id="pSave">Добавить вручную</button>';
+  openPanel("Добавить исполнителя",body,foot,{kpLid:lid,kpW:isW,submit:async function(){var n=$("kpRN").value.trim();if(!n){showWarn("Впишите имя или выберите исполнителя из реестра выше.");return}var ph=parsePhones($("kpRP").value);
+    if($("kpRP").value.trim()&&!ph.length){showWarn("Не удалось разобрать номер телефона.");return}
+    var dup=(isW?S.list:S.sup).filter(function(x){return (x.phones||[]).some(function(p){return ph.indexOf(p)>=0})})[0];
+    if(dup&&!S.ctx.dupOk){S.ctx.dupOk=true;showWarn("Этот номер уже есть в реестре: <b>"+esc(dup.name)+"</b>. Лучше выбрать его в поиске выше. Нажмите ещё раз, чтобы всё равно добавить как новый контакт.");return}
+    await kpAddReq(lid,null,n,ph)}});
+  kpPickRender();
+}
+function kpPickRender(){var c=S.ctx;if(!c||!c.kpLid)return;var q=norm($("kpS").value).trim(),qd=q.replace(/\D/g,""),isW=c.kpW;
+  var pool=isW?S.list.filter(function(x){return x.status!=="stop"}):S.sup;
+  var l=kpData().lots[c.kpLid]||{},have={};kpLotReqs(c.kpLid).forEach(function(r){if(r.ref)have[r.ref.id]=1});
+  var res=pool.filter(function(x){if(have[x.id])return false;if(!q)return false;var hay=norm([x.name,x.note,x.city,(x.cats||[]).map(function(k){var cc=isW?catById(k):null;return cc?cc.name:k}).join(" ")].join(" "));return hay.indexOf(q)>=0||(qd.length>=3&&(x.phones||[]).some(function(p){return p.indexOf(qd)>=0}))}).slice(0,12);
+  $("kpSL").innerHTML=q?(res.length?res.map(function(x){return '<button type="button" class="pk" data-act="kppick" data-id="'+esc(x.id)+'"><b>'+esc(x.name)+"</b><small>"+esc([((x.cats||[]).map(function(k){var cc=isW?catById(k):null;return cc?cc.name:k}).join(", ")),x.city,(x.phones||[])[0]?fmtPhone(x.phones[0]):""].filter(Boolean).join(" · "))+"</small></button>"}).join(""):'<p class="hint">В реестре не нашлось. Впишите контакт ниже.</p>'):""}
+async function kpAddReq(lid,ref,name,phones){
+  if($("pSave"))$("pSave").disabled=true;
+  try{await mutate(function(d){var k=kp0(d),l=k.lots[lid];if(!l)throw{code:"net"};var id=newId(),now=Date.now();
+    k.reqs[id]={lid:lid,ref:ref,name:name,phones:phones||[],text:kpText(l,k.projects[l.pid]),status:"new",promise:"",promiseDate:"",note:"",created:now,updated:now,reg:null,src:"site"};
+    kpLog(k,"Добавлен исполнитель",l.title+": "+name+(ref?"":" (нет в реестре)"))});closePanel();toast("Добавлено: "+name)}catch(e){if($("pSave"))$("pSave").disabled=false;toast(failMsg(e))}}
+/* текст запроса, как договорились: просто и коротко */
+function kpText(l,p){p=p||{};var place=p.desc||("объект"+(p.city?" в "+p.city:"")),L=["Добрый день!"];
+  if(l.kind==="work"){L.push("Нужен расчёт на "+String(l.title).toLowerCase()+", "+place+".");if((l.items||[]).length)L.push("Объёмы:")}else L.push("Нужны цены на материалы, "+place+":");
+  (l.items||[]).forEach(function(it){L.push("— "+it.name+(it.spec?" "+it.spec:"")+" — "+(it.qty!=null&&it.qty!==""?String(it.qty).replace(".",",")+" "+(it.unit||""):"объём уточняем"))});
+  if(l.kind!=="work"&&!(l.items||[]).length)L.push("— "+l.title);
+  L.push("");L.push(l.kind==="work"?"Подскажите, сколько будет стоить, когда сможете зайти и работаете с НДС или без?":"Подскажите цену (нал / с НДС), наличие и сколько будет доставка?");
+  L.push("В течение какого времени сможете прислать КП?");return L.join("\n")}
+async function kpRegister(rid,yes){
+  var D=kpData(),r=D.reqs[rid];if(!r)return;var l=D.lots[r.lid]||{};
+  try{var newRef=null;await mutate(function(d){var k=kp0(d),q=k.reqs[rid];if(!q)throw{code:"net"};var now=Date.now();
+    if(!yes){q.reg="no";kpLog(k,"Не вносить в реестр",q.name);return}
+    var id=newId(),L2=k.lots[q.lid]||{};
+    if(L2.kind==="work"){var cid=L2.cat&&catById(L2.cat)?L2.cat:"";d.contractors=d.contractors||{};d.contractors[id]={name:q.name,spec:L2.title||"",cats:cid?[cid]:[],city:"",phones:q.phones||[],form:"",vat:"",crew:"",rating:0,status:"new",objects:"",note:"Добавлен из запросов КП"+(q.note?": "+q.note:""),prices:[],created:now,updated:now};newRef={t:"c",id:id}}
+    else{var s=sup0(d),cat=L2.cat||"";s.suppliers[id]={name:q.name,phones:q.phones||[],channels:[],cats:cat?[cat]:[],note:"Добавлен из запросов КП"+(q.note?": "+q.note:""),created:now,updated:now};if(cat&&s.cats.indexOf(cat)<0)s.cats.push(cat);slog(s,"Добавлен поставщик",q.name+" (из запросов КП)");newRef={t:"s",id:id}}
+    q.reg="yes";q.ref=newRef;kpLog(k,"Внесён в реестр",q.name)});
+    toast(yes?"Внесён в реестр. Откройте карточку и дополните":"Хорошо, в реестр не вносим");if(yes&&newRef){if(newRef.t==="s")openSupplier(newRef.id);else openContractor(newRef.id)}}catch(e){toast(failMsg(e))}
+}
+document.addEventListener("click",async function(ev){var el=ev.target.closest("[data-act]");if(!el)return;var a=el.dataset.act;if(a.indexOf("kp")!==0)return;
+  if(a==="kpproj"){S.kpP=el.dataset.id;S.kpV="active";render();window.scrollTo(0,0)}
+  else if(a==="kpview"){S.kpV=el.dataset.v;render()}
+  else if(a==="kpnewp"){openKpProject(null)}
+  else if(a==="kpeditp"){openKpProject(S.kpP)}
+  else if(a==="kpnewl"){openKpLot(null)}
+  else if(a==="kpedl"){openKpLot(el.dataset.id)}
+  else if(a==="kpaddr"){openKpAddReq(el.dataset.id)}
+  else if(a==="kptogl"){S.kpOpen=S.kpOpen||{};S.kpOpen[el.dataset.id]=!S.kpOpen[el.dataset.id];render()}
+  else if(a==="kppick"){var c=S.ctx;if(!c)return;var x=c.kpW?S.list.filter(function(y){return y.id===el.dataset.id})[0]:S.supIx[el.dataset.id];if(x)await kpAddReq(c.kpLid,{t:c.kpW?"c":"s",id:x.id},x.name,x.phones||[])}
+  else if(a==="kpcopy"){var r=kpData().reqs[el.dataset.id];if(!r)return;try{await navigator.clipboard.writeText(r.text);toast("Текст запроса скопирован")}catch(e){openPanel("Текст запроса",'<textarea class="inp" style="min-height:260px" readonly>'+esc(r.text)+"</textarea>",'<span></span><button type="button" class="btn" data-act="close">Закрыть</button>',{})}}
+  else if(a==="kpreg"){el.disabled=true;await kpRegister(el.dataset.id,el.dataset.v==="yes")}
+  else if(a==="kpclose"||a==="kpreopen"){var lid=el.dataset.id,cl=a==="kpclose";
+    if(cl&&el.dataset.armed!=="1"){el.dataset.armed="1";el.textContent="Закрыть? Нажмите ещё раз";return}el.disabled=true;
+    try{await mutate(function(d){var k=kp0(d),l=k.lots[lid];if(!l)throw{code:"net"};l.closed=cl?Date.now():0;if(!cl){Object.keys(k.reqs).forEach(function(rid){var q=k.reqs[rid];if(q.lid===lid&&q.status==="ref"&&q.autoRef){q.status="new";delete q.autoRef}})}kpLog(k,cl?"Позиция закрыта":"Позиция снова активна",l.title)});toast(cl?"Позиция перенесена в закрытые":"Позиция снова в активных")}catch(e){el.disabled=false;toast(failMsg(e))}}
+  else if(a==="kpdelr"){if(el.dataset.armed!=="1"){el.dataset.armed="1";el.textContent="Убрать?";return}el.disabled=true;var rid=el.dataset.id;
+    try{await mutate(function(d){var k=kp0(d),q=k.reqs[rid];if(q)kpLog(k,"Убран исполнитель",q.name);delete k.reqs[rid]});toast("Убрано")}catch(e){el.disabled=false;toast(failMsg(e))}}
+});
+document.addEventListener("change",function(ev){var t=ev.target;if(t.id==="kpPSel"){if(t.value==="__new"){openKpProject(null);render()}else{S.kpP=t.value;S.kpV="active";render()}return}var f=t.dataset&&t.dataset.kp;if(!f)return;var row=t.closest("[data-rid]");if(row)kpSetField(row.dataset.rid,f,t.value.trim())});
+document.addEventListener("input",function(ev){if(ev.target.id==="kpS")kpPickRender()});
 
 /* ---------- events ---------- */
 document.addEventListener("click",async function(ev){
