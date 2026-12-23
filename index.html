@@ -110,7 +110,7 @@ textarea.inp{resize:vertical;min-height:76px}
 .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap;border-radius:999px;padding:3px 10px;line-height:18px}
 .st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .st.new{color:var(--new);background:var(--new-bg)} .st.work{color:var(--ok);background:var(--ok-bg)}
-.st.reserve{color:var(--warn);background:var(--warn-bg)} .st.stop{color:var(--bad);background:var(--bad-bg)}
+.st.reserve{color:var(--warn);background:var(--warn-bg)} .st.stop{color:var(--bad);background:var(--bad-bg)} .sub-sw{margin-bottom:12px}
 .stars{color:var(--warn);font-size:13px;white-space:nowrap;font-weight:500}
 .r-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .empty{padding:40px 20px;text-align:center;color:var(--muted)}
@@ -516,7 +516,6 @@ tr.qrow td.qp{font-weight:500}
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-act="tab" data-tab="people" aria-selected="true">Подрядчики</button>
       <button class="tab" role="tab" data-act="tab" data-tab="partners" aria-selected="false">Партнёры</button>
-      <button class="tab" role="tab" data-act="tab" data-tab="rates" aria-selected="false">Расценки</button>
       <button class="tab" role="tab" data-act="tab" data-tab="supply" aria-selected="false">Поставщики</button>
       <button class="tab" role="tab" data-act="tab" data-tab="kp" aria-selected="false">Запросы КП</button>
     </div>
@@ -568,7 +567,7 @@ var DEFAULT_CATS=[
  {id:"blag",name:"Благоустройство",stage:"s6"},{id:"bass",name:"Бассейны",stage:"s6"},{id:"bani",name:"Бани",stage:"s6"},
  {id:"nadzor",name:"Технадзор",stage:"s7"},{id:"lab",name:"Лаборатория",stage:"s7"},
  {id:"realt",name:"Риэлторы",stage:"s9"},{id:"arch",name:"Архитекторы",stage:"s9"},{id:"proj",name:"Проектировщики",stage:"s9"},{id:"desg",name:"Дизайнеры",stage:"s9"}];
-var STATUS={work:"Работаем",reserve:"Резерв",stop:"Не работать",new:"Не проверен"};
+var STATUS={work:"Работаем",reserve:"Резерв",stop:"Чёрный список",new:"Не проверен"};
 var FORMS=["","Самозанятый","ИП","ООО","Бригада без оформления"];
 var VATS=["","Без НДС","С НДС"];
 
@@ -765,10 +764,12 @@ function fixCity(c){c=String(c||"").trim().replace(/\s+/g," ");if(!c)return "";v
 function showWarn(t){var w=$("fWarn");if(!w)return;w.innerHTML=t?'<div class="warnbox">'+t+"</div>":"";if(t)try{w.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){w.scrollIntoView()}}
 function counts(){var m={none:0};modeList().forEach(function(c){var any=false;(c.cats||[]).forEach(function(x){if(catById(x)){m[x]=(m[x]||0)+1;any=true}});if(!any)m.none++});return m}
 
+function subSw(){return '<div class="seg sub-sw"><button class="pill" data-act="tab" data-tab="people" aria-pressed="'+(S.tab==="people")+'">Список подрядчиков</button><button class="pill" data-act="tab" data-tab="rates" aria-pressed="'+(S.tab==="rates")+'">Расценки подрядчиков</button></div>'}
+function banTag(x){return x&&x.ban?' <span class="st stop">чёрный список</span>':""}
 /* ---------- render ---------- */
 function render(){
   if($("app").hidden)return;
-  document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",String(t.dataset.tab===S.tab))});
+  document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",String(t.dataset.tab===(S.tab==="rates"?"people":S.tab)))});
   $("wrap").classList.toggle("one",S.tab==="rates");$("rail").hidden=S.tab==="rates";
   var sp=S.tab==="supply",kpm=S.tab==="kp";document.querySelectorAll("[data-for]").forEach(function(b){b.hidden=kpm||(b.dataset.for==="s")!==sp});$("q").hidden=kpm;
   var qv=sp?(S.sq||""):(S.q||"");if($("q").value!==qv)$("q").value=qv;
@@ -792,11 +793,11 @@ function render(){
   $("rail").innerHTML=r;
   var arr=filtered(),cur=S.cat==="all"?"Все "+WHO:S.cat==="none"?"Без вида работ":S.cat.indexOf("st:")===0?(STAGES.filter(function(x){return x.id===S.cat.slice(3)})[0]||{}).name:(catById(S.cat)||{}).name||"";
   var cities=cityList(ML);
-  var h='<div class="tools"><h2>'+esc(cur)+"<small>"+(S.loaded?"Показано "+arr.length+" из "+ML.length:"Загружаю список…")+"</small></h2>"+
+  var h=(P?"":subSw())+'<div class="tools"><h2>'+esc(cur)+"<small>"+(S.loaded?"Показано "+arr.length+" из "+ML.length:"Загружаю список…")+"</small></h2>"+
     '<select class="inp rail-select" id="catSel" aria-label="Вид работ">'+opts+"</select>"+
     '<select class="inp" id="citySel" aria-label="Город"><option value="">Все города</option>'+cities.map(function(c){return '<option'+(S.city===c?" selected":"")+">"+esc(c)+"</option>"}).join("")+"</select>"+
     '<select class="inp" id="sortSel" aria-label="Сортировка"><option value="name"'+(S.sort==="name"?" selected":"")+'>По имени</option><option value="rating"'+(S.sort==="rating"?" selected":"")+'>По оценке</option><option value="new"'+(S.sort==="new"?" selected":"")+">Недавно изменённые</option></select></div>";
-  h+='<div class="seg">'+[["all","Все статусы"],["work","Работаем"],["reserve","Резерв"],["stop","Не работать"],["new","Не проверен"]].map(function(x){return '<button class="pill" data-act="status" data-status="'+x[0]+'" aria-pressed="'+(S.status===x[0])+'">'+x[1]+"</button>"}).join("")+"</div>";
+  h+='<div class="seg">'+[["all","Все статусы"],["work","Работаем"],["reserve","Резерв"],["stop","Чёрный список"],["new","Не проверен"]].map(function(x){return '<button class="pill" data-act="status" data-status="'+x[0]+'" aria-pressed="'+(S.status===x[0])+'">'+x[1]+"</button>"}).join("")+"</div>";
   if(!arr.length){
     h+='<div class="list"><div class="empty">'+(!S.loaded?"<b>Загружаю подрядчиков…</b>":S.list.length?"<b>Никого не найдено</b>Измените поиск или фильтры.":"<b>В реестре пока пусто</b>Нажмите «Добавить» или «Вставить списком», чтобы внести первых подрядчиков.")+"</div></div>";
   } else {
@@ -978,7 +979,7 @@ function openMergeDialog(ks){
     '<span></span><button type="button" class="btn primary" data-act="mergedo">Объединить</button>',{nofocus:true,mnames:names});
 }
 function renderRates(){
-  var h='<div class="tools"><h2>Расценки<small>'+(S.rview==="cmp"?"Выберите подрядчиков и сравните их цены по каждой работе":S.rview==="same"?"Одна и та же работа, записанная по-разному, объединяется в одну строку":"Нажмите на работу, чтобы увидеть, кто и за сколько её делает")+'</small></h2></div>';
+  var h=subSw()+'<div class="tools"><h2>Расценки подрядчиков<small>'+(S.rview==="cmp"?"Выберите подрядчиков и сравните их цены по каждой работе":S.rview==="same"?"Одна и та же работа, записанная по-разному, объединяется в одну строку":"Нажмите на работу, чтобы увидеть, кто и за сколько её делает")+'</small></h2></div>';
   h+='<div class="seg"><button class="pill" data-act="rview" data-v="ref" aria-pressed="'+(S.rview==="ref")+'">Справочник по работам</button><button class="pill" data-act="rview" data-v="cmp" aria-pressed="'+(S.rview==="cmp")+'">Сравнение подрядчиков</button><button class="pill" data-act="rview" data-v="same" aria-pressed="'+(S.rview==="same")+'">Похожие работы</button></div>';
   $("main").innerHTML=h+(S.rview==="cmp"?cmpHtml():S.rview==="same"?sameHtml():refHtml());
 }
@@ -1555,6 +1556,7 @@ function openSupplier(id){
     '<div class="field"><span>Каналы связи</span><div class="chips">'+CHANNELS.map(function(c){return '<label class="tog"><input type="checkbox" name="sch" value="'+c+'"'+((d.channels||[]).indexOf(c)>=0?" checked":"")+"><span>"+c+"</span></label>"}).join("")+"</div></div>"+
     '<div class="field"><span>Категории материалов</span>'+catChips(d.cats||[])+'<input class="inp" id="fNewCat" placeholder="Новая категория, если нужной нет"></div>'+
     critBox(CRIT_S,x)+
+    '<label class="tog" style="align-self:flex-start"><input type="checkbox" id="fBan"'+(d.ban?" checked":"")+'><span>Чёрный список — не работаем</span></label>'+
     '<label class="field"><span>Заметка</span><textarea class="inp" id="fNote" placeholder="Условия, менеджер, что важно знать">'+esc(d.note||"")+"</textarea></label>"+
     filesBox("s",x?id:"",x?x.files:[])+
     supPriceBox(id||"")+
@@ -1569,7 +1571,7 @@ function openSupplier(id){
     var cats=Array.from($("panel").querySelectorAll("[name=scat]:checked")).map(function(i){return i.value}),nc=$("fNewCat").value.trim();
     if(nc){var ex=S.mcats.filter(function(c){return norm(c)===norm(nc)})[0];nc=ex||nc;if(cats.indexOf(nc)<0)cats.push(nc)}
     var o={name:name,phones:phones,channels:Array.from($("panel").querySelectorAll("[name=sch]:checked")).map(function(i){return i.value}),cats:cats,note:$("fNote").value.trim(),created:(x&&x.created)||Date.now(),updated:Date.now()};
-    critApply(o,x);if(!o.rating)delete o.rating;
+    critApply(o,x);if(!o.rating)delete o.rating;if($("fBan").checked)o.ban=true;
     var col=spCollect();if(col.bad){showWarn("Цена у «"+esc(col.bad)+"» должна быть числом, например 18900 или 31994,66.");return}
     col.ops.forEach(function(op){if(op.cat)op.cat=canonCat(op.cat);else if(!op.mat)op.cat=cats[0]||""});
     $("pSave").disabled=true;var nid=id||newId(),pn=0;
@@ -1588,7 +1590,7 @@ function matCompareHtml(id){
   cs.sort(function(a,b){return key(a)-key(b)});var bc=bestIdx(cs,"cash"),bv=bestIdx(cs,"vat");
   if(!cs.length)return '<p class="hint">Цен на этот материал пока нет. Нажмите «Добавить цену».</p>';
   return cs.map(function(c,i){var x=S.supIx[c.sup]||{name:"Поставщик удалён"},ph=(x.phones||[])[0],note=c.last&&c.last.raw&&c.last.amount!=null?c.last.raw:"";
-    return '<div class="mq"><div><span class="mq-rank'+(i===0&&key(c)<1e15?" top":"")+'">'+(i+1)+'</span><button type="button" class="linkish" data-act="sopen" data-id="'+esc(c.sup)+'">'+esc(x.name)+"</button>"+(rateOf(x)?' <span class="stars">★ '+rateTxt(rateOf(x))+"</span>":"")+
+    return '<div class="mq"><div><span class="mq-rank'+(i===0&&key(c)<1e15?" top":"")+'">'+(i+1)+'</span><button type="button" class="linkish" data-act="sopen" data-id="'+esc(c.sup)+'">'+esc(x.name)+"</button>"+banTag(x)+(rateOf(x)?' <span class="stars">★ '+rateTxt(rateOf(x))+"</span>":"")+
       (ph?'<div class="r-sub" style="margin-left:26px"><button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(ph)+'">'+fmtPhone(ph)+"</button></div>":"")+(c.last&&c.last.delivery?'<div class="mq-n" style="margin-left:26px">доставка: '+esc(c.last.delivery)+"</div>":"")+(note?'<div class="mq-n clamp" style="margin-left:26px" title="'+esc(note)+'">'+esc(note.replace(/\s*\n+\s*/g," · ").replace(/(· )?-{2,}( ·)?/g," | "))+"</div>":"")+
       '</div><div class="qcell">'+pCell(c,i===bc,i===bv)+"</div></div>"}).join("");
 }
@@ -1864,7 +1866,7 @@ function renderSupply(){
   } else {
     h+='<div class="list"><div class="row head sup3"><div>Поставщик</div><div>Что продаёт</div><div>Позиций</div><div class="r-date">Прайс</div><div class="r-phones">Телефон</div></div>'+list.map(function(r){var x=r.x,phs=x.phones||[];
       var ph=phs.length?'<button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(phs[0])+'" title="Нажмите, чтобы скопировать">'+fmtPhone(phs[0])+"</button>"+(phs.length>1?"<em>+"+(phs.length-1)+"</em>":""):'<span class="r-sub">нет телефона</span>';
-      return '<div class="row sup3" data-act="sopen" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="r-name" title="'+esc(x.name+(x.note?" — "+x.note:""))+'"><b>'+esc(x.name)+"</b>"+(rateOf(x)?' <span class="stars">★ '+rateTxt(rateOf(x))+"</span>":"")+(x.note?"<span>"+esc(x.note)+"</span>":"")+"</div>"+
+      return '<div class="row sup3" data-act="sopen" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="r-name" title="'+esc(x.name+(x.note?" — "+x.note:""))+'"><b>'+esc(x.name)+"</b>"+banTag(x)+(rateOf(x)?' <span class="stars">★ '+rateTxt(rateOf(x))+"</span>":"")+(x.note?"<span>"+esc(x.note)+"</span>":"")+"</div>"+
         '<div class="r-types" title="'+esc(r.allCats.join(", "))+'">'+(r.allCats.length?"<span>"+esc(r.allCats.join(", "))+"</span>":'<span class="r-sub">не указано</span>')+"</div>"+
         '<div class="r-cnt">'+(r.n?r.n+" поз.":'<span class="r-sub">нет цен</span>')+'</div><div class="r-date">'+esc(lastTxt(r.last))+'</div><div class="r-phones">'+ph+"</div></div>"}).join("")+"</div>";
   }
@@ -1915,7 +1917,7 @@ function sxSuppliers(){
   var list=S.sup.filter(function(x){return (!S.sxcat||(x.cats||[]).indexOf(S.sxcat)>=0)&&sxHit([x.name,(x.phones||[]).join(" "),x.note].join(" "))}).sort(function(a,b){return norm(a.name).localeCompare(norm(b.name),"ru")});
   if(!list.length)return '<section class="sx-box">'+sxEmpty("Никого не найдено.")+"</section>";
   return '<div class="sx-grid">'+list.map(function(x){var phs=x.phones||[];
-    return '<article class="sx-box sx-sup" data-act="sopen" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="sx-badge">'+ico("build",20)+'</div><h2>'+esc(x.name)+"</h2>"+
+    return '<article class="sx-box sx-sup" data-act="sopen" data-id="'+esc(x.id)+'" tabindex="0" role="button"><div class="sx-badge">'+ico("build",20)+'</div><h2>'+esc(x.name)+banTag(x)+"</h2>"+
       (phs.length?phs.map(function(p){return '<p class="sx-ph"><button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(p)+'">'+fmtPhone(p)+"</button></p>"}).join(""):'<p class="sx-ph">Телефон не указан</p>')+
       ((x.channels||[]).length?'<div class="sx-chips">'+x.channels.map(function(c){return '<span class="sx-chip dark">'+esc(c)+"</span>"}).join("")+"</div>":"")+
       (function(){var cn={},seen={};S.prs.forEach(function(p){if(p.sup!==x.id||seen[p.mat])return;seen[p.mat]=1;var m=S.matIx[p.mat];if(m){var c=m.cat||"Без категории";cn[c]=(cn[c]||0)+1}});var cs=(x.cats||[]).slice();Object.keys(cn).forEach(function(c){if(cs.indexOf(c)<0)cs.push(c)});
@@ -1964,7 +1966,7 @@ function sxMaterials(){
     if(!sids.length)h+='<tr class="qrow"><td colspan="5"><span class="r-sub">В этой категории пока нет цен ни у одного поставщика.</span></td></tr>';
     sids.forEach(function(sid){var x=S.supIx[sid],items=g.sups[sid],k=cat+"|"+sid,so=(q&&true)||!!S.sopen[k],ph=(x.phones||[])[0];
       var dates=items.map(function(it){return it.c.last&&it.c.last.date}).filter(Boolean).sort();var lastD=dates[dates.length-1];
-      h+='<tr class="sx-row srow'+(so?" open":"")+'" data-act="stog" data-k="'+esc(k)+'"><td colspan="2"><span class="chev2'+(so?" on":"")+'"></span><b>'+esc(x.name)+'</b> <span class="r-sub">'+items.length+" поз.</span>"+(ph?'<p class="sx-sub" style="margin-left:22px">'+fmtPhone(ph)+"</p>":"")+'</td><td colspan="2"><button type="button" class="btn small" data-act="sopen" data-id="'+esc(sid)+'">Карточка поставщика</button></td><td class="hm sx-muted">'+(lastD?"обновлено "+esc(dRu(lastD)):"")+"</td></tr>";
+      h+='<tr class="sx-row srow'+(so?" open":"")+'" data-act="stog" data-k="'+esc(k)+'"><td colspan="2"><span class="chev2'+(so?" on":"")+'"></span><b>'+esc(x.name)+'</b>'+banTag(x)+' <span class="r-sub">'+items.length+" поз.</span>"+(ph?'<p class="sx-sub" style="margin-left:22px">'+fmtPhone(ph)+"</p>":"")+'</td><td colspan="2"><button type="button" class="btn small" data-act="sopen" data-id="'+esc(sid)+'">Карточка поставщика</button></td><td class="hm sx-muted">'+(lastD?"обновлено "+esc(dRu(lastD)):"")+"</td></tr>";
       if(!so)return;
       items.sort(function(a,b){return norm(a.m.name+" "+(a.m.spec||"")).localeCompare(norm(b.m.name+" "+(b.m.spec||"")),"ru",{numeric:true})}).forEach(function(it){var c=it.c,m=it.m,raw=c.last&&c.last.raw;
         var cash=amt(c.cash)!=null?money(c.cash.amount):c.other&&amt(c.other)!=null?money(c.other.amount)+" (НДС ?)":"—",vat=amt(c.vat)!=null?money(c.vat.amount):"—";
@@ -2136,7 +2138,7 @@ function kpLotHtml(l){
   if(!l.rs.length)h+='<p class="hint" style="padding:10px 14px">Исполнителей пока нет. Нажмите «+ Исполнитель».</p>';
   l.rs.forEach(function(r){var al=kpAlarm(r),ph=(r.phones||[])[0],x=kpRefName(r);
     h+='<div class="kp-r'+(al==="просрочено"||al==="срок не назвал"?" bad":al?" warn":r.status==="fwd"?" ok":"")+'" data-rid="'+esc(r.id)+'">'+
-      '<div class="kp-who"><b'+(x?' data-act="'+(r.ref.t==="s"?"sopen":"open")+'" data-id="'+esc(r.ref.id)+'" class="kp-link"':"")+">"+esc(r.name)+"</b>"+(r.ref?"":'<span class="kp-new">нет в реестре</span>')+
+      '<div class="kp-who"><b'+(x?' data-act="'+(r.ref.t==="s"?"sopen":"open")+'" data-id="'+esc(r.ref.id)+'" class="kp-link"':"")+">"+esc(r.name)+"</b>"+(r.ref?(kpBanned(r)?'<span class="st stop">чёрный список</span>':""):'<span class="kp-new">'+(r.reg==="ban"?"чёрный список":"нет в реестре")+"</span>")+
         (ph?'<button type="button" class="tap" data-act="copy" data-v="'+fmtPhone(ph)+'">'+fmtPhone(ph)+"</button>":'<span class="r-sub">нет телефона</span>')+
         (al?'<span class="kp-al">'+esc(al)+"</span>":"")+"</div>"+
       '<label class="kp-f"><span>Статус</span><select class="inp" data-kp="status">'+KPS.map(function(s){return '<option value="'+s[0]+'"'+(r.status===s[0]?" selected":"")+">"+s[1]+"</option>"}).join("")+"</select></label>"+
@@ -2144,7 +2146,7 @@ function kpLotHtml(l){
       '<label class="kp-f kp-d"><span>Обещал к</span><input class="inp" type="date" data-kp="promiseDate" value="'+esc(r.promiseDate||"")+'"></label>'+
       '<label class="kp-f kp-n"><span>Заметка</span><input class="inp" data-kp="note" value="'+esc(r.note||"")+'" placeholder="цена, условия…"></label>'+
       '<div class="kp-act">'+(r.text?'<button type="button" class="btn small" data-act="kpcopy" data-id="'+esc(r.id)+'">Текст запроса</button>':"")+
-        (!r.ref&&(r.status==="got"||r.status==="fwd")&&!r.reg?'<span class="kp-q">В реестр?</span><button type="button" class="btn small primary" data-act="kpreg" data-v="yes" data-id="'+esc(r.id)+'">Да</button><button type="button" class="btn small" data-act="kpreg" data-v="no" data-id="'+esc(r.id)+'">Нет</button>':"")+
+        (!r.ref&&(r.status==="got"||r.status==="fwd")&&!r.reg?'<span class="kp-q">В реестр?</span><button type="button" class="btn small primary" data-act="kpreg" data-v="yes" data-id="'+esc(r.id)+'">Да</button><button type="button" class="btn small" data-act="kpreg" data-v="ban" data-id="'+esc(r.id)+'">В чёрный список</button><button type="button" class="btn small" data-act="kpreg" data-v="no" data-id="'+esc(r.id)+'">Нет</button>':"")+(r.ref&&x&&!kpBanned(r)&&(r.status==="got"||r.status==="fwd"||r.status==="ref")?'<button type="button" class="btn small ghost" data-act="kpban" data-id="'+esc(r.id)+'" title="Плохо отработал — больше не берём">В чёрный список</button>':"")+
         '<button type="button" class="btn small ghost" data-act="kpdelr" data-id="'+esc(r.id)+'" title="Убрать исполнителя из позиции">✕</button></div></div>'});
   return h+"</section>";
 }
@@ -2207,7 +2209,7 @@ function openKpAddReq(lid){
   kpPickRender();
 }
 function kpPickRender(){var c=S.ctx;if(!c||!c.kpLid)return;var q=norm($("kpS").value).trim(),qd=q.replace(/\D/g,""),isW=c.kpW;
-  var pool=isW?S.list.filter(function(x){return x.status!=="stop"}):S.sup;
+  var pool=isW?S.list.filter(function(x){return x.status!=="stop"}):S.sup.filter(function(x){return !x.ban});
   var l=kpData().lots[c.kpLid]||{},have={};kpLotReqs(c.kpLid).forEach(function(r){if(r.ref)have[r.ref.id]=1});
   var res=pool.filter(function(x){if(have[x.id])return false;if(!q)return false;var hay=norm([x.name,x.note,x.city,(x.cats||[]).map(function(k){var cc=isW?catById(k):null;return cc?cc.name:k}).join(" ")].join(" "));return hay.indexOf(q)>=0||(qd.length>=3&&(x.phones||[]).some(function(p){return p.indexOf(qd)>=0}))}).slice(0,12);
   $("kpSL").innerHTML=q?(res.length?res.map(function(x){return '<button type="button" class="pk" data-act="kppick" data-id="'+esc(x.id)+'"><b>'+esc(x.name)+"</b><small>"+esc([((x.cats||[]).map(function(k){var cc=isW?catById(k):null;return cc?cc.name:k}).join(", ")),x.city,(x.phones||[])[0]?fmtPhone(x.phones[0]):""].filter(Boolean).join(" · "))+"</small></button>"}).join(""):'<p class="hint">В реестре не нашлось. Впишите контакт ниже.</p>'):""}
@@ -2223,15 +2225,18 @@ function kpText(l,p){p=p||{};var place=p.desc||("объект"+(p.city?" в "+p.
   if(l.kind!=="work"&&!(l.items||[]).length)L.push("— "+l.title);
   L.push("");L.push(l.kind==="work"?"Подскажите, сколько будет стоить, когда сможете зайти и работаете с НДС или без?":"Подскажите цену (нал / с НДС), наличие и сколько будет доставка?");
   L.push("В течение какого времени сможете прислать КП?");return L.join("\n")}
-async function kpRegister(rid,yes){
+function kpBanned(r){if(!r.ref)return r.reg==="ban";if(r.ref.t==="s"){var s=S.supIx[r.ref.id];return !!(s&&s.ban)}var c=S.list.filter(function(y){return y.id===r.ref.id})[0];return !!(c&&c.status==="stop")}
+async function kpBan(rid){var r=kpData().reqs[rid];if(!r||!r.ref)return;if(!confirm("Внести «"+r.name+"» в чёрный список? В подборе он больше не появится."))return;
+  try{await mutate(function(d){var k=kp0(d),now=Date.now();if(r.ref.t==="s"){var s=sup0(d),x=s.suppliers[r.ref.id];if(!x)throw{code:"net"};x.ban=true;x.updated=now;slog(s,"В чёрный список",x.name+" (из запросов КП)")}else{var c=(d.contractors||{})[r.ref.id];if(!c)throw{code:"net"};c.status="stop";c.updated=now}kpLog(k,"В чёрный список",r.name)});toast("Внесён в чёрный список")}catch(e){toast(failMsg(e))}}
+async function kpRegister(rid,mode){var yes=mode!=="no",ban=mode==="ban";
   var D=kpData(),r=D.reqs[rid];if(!r)return;var l=D.lots[r.lid]||{};
   try{var newRef=null;await mutate(function(d){var k=kp0(d),q=k.reqs[rid];if(!q)throw{code:"net"};var now=Date.now();
-    if(!yes){q.reg="no";kpLog(k,"Не вносить в реестр",q.name);return}
+    if(!yes){q.reg="no";kpLog(k,"Не вносить в реестр",q.name);return}var bn=ban?"Чёрный список (из запросов КП)":"Добавлен из запросов КП";
     var id=newId(),L2=k.lots[q.lid]||{};
-    if(L2.kind==="work"){var cid=L2.cat&&catById(L2.cat)?L2.cat:"";d.contractors=d.contractors||{};d.contractors[id]={name:q.name,spec:L2.title||"",cats:cid?[cid]:[],city:"",phones:q.phones||[],form:"",vat:"",crew:"",rating:0,status:"new",objects:"",note:"Добавлен из запросов КП"+(q.note?": "+q.note:""),prices:[],created:now,updated:now};newRef={t:"c",id:id}}
-    else{var s=sup0(d),cat=L2.cat||"";s.suppliers[id]={name:q.name,phones:q.phones||[],channels:[],cats:cat?[cat]:[],note:"Добавлен из запросов КП"+(q.note?": "+q.note:""),created:now,updated:now};if(cat&&s.cats.indexOf(cat)<0)s.cats.push(cat);slog(s,"Добавлен поставщик",q.name+" (из запросов КП)");newRef={t:"s",id:id}}
-    q.reg="yes";q.ref=newRef;kpLog(k,"Внесён в реестр",q.name)});
-    toast(yes?"Внесён в реестр. Откройте карточку и дополните":"Хорошо, в реестр не вносим");if(yes&&newRef){if(newRef.t==="s")openSupplier(newRef.id);else openContractor(newRef.id)}}catch(e){toast(failMsg(e))}
+    if(L2.kind==="work"){var cid=L2.cat&&catById(L2.cat)?L2.cat:"";d.contractors=d.contractors||{};d.contractors[id]={name:q.name,spec:L2.title||"",cats:cid?[cid]:[],city:"",phones:q.phones||[],form:"",vat:"",crew:"",rating:0,status:ban?"stop":"new",objects:"",note:bn+(q.note?": "+q.note:""),prices:[],created:now,updated:now};newRef={t:"c",id:id}}
+    else{var s=sup0(d),cat=L2.cat||"";s.suppliers[id]={name:q.name,phones:q.phones||[],channels:[],cats:cat?[cat]:[],note:bn+(q.note?": "+q.note:""),created:now,updated:now};if(ban)s.suppliers[id].ban=true;if(cat&&s.cats.indexOf(cat)<0)s.cats.push(cat);slog(s,ban?"В чёрный список":"Добавлен поставщик",q.name+" (из запросов КП)");newRef={t:"s",id:id}}
+    q.reg=ban?"ban":"yes";q.ref=newRef;kpLog(k,ban?"В чёрный список":"Внесён в реестр",q.name)});
+    toast(ban?"Внесён в чёрный список":yes?"Внесён в реестр. Откройте карточку и дополните":"Хорошо, в реестр не вносим");if(yes&&!ban&&newRef){if(newRef.t==="s")openSupplier(newRef.id);else openContractor(newRef.id)}}catch(e){toast(failMsg(e))}
 }
 document.addEventListener("click",async function(ev){var el=ev.target.closest("[data-act]");if(!el)return;var a=el.dataset.act;if(a.indexOf("kp")!==0)return;
   if(a==="kpproj"){S.kpP=el.dataset.id;S.kpV="active";render();window.scrollTo(0,0)}
@@ -2244,7 +2249,7 @@ document.addEventListener("click",async function(ev){var el=ev.target.closest("[
   else if(a==="kptogl"){S.kpOpen=S.kpOpen||{};S.kpOpen[el.dataset.id]=!S.kpOpen[el.dataset.id];render()}
   else if(a==="kppick"){var c=S.ctx;if(!c)return;var x=c.kpW?S.list.filter(function(y){return y.id===el.dataset.id})[0]:S.supIx[el.dataset.id];if(x)await kpAddReq(c.kpLid,{t:c.kpW?"c":"s",id:x.id},x.name,x.phones||[])}
   else if(a==="kpcopy"){var r=kpData().reqs[el.dataset.id];if(!r)return;try{await navigator.clipboard.writeText(r.text);toast("Текст запроса скопирован")}catch(e){openPanel("Текст запроса",'<textarea class="inp" style="min-height:260px" readonly>'+esc(r.text)+"</textarea>",'<span></span><button type="button" class="btn" data-act="close">Закрыть</button>',{})}}
-  else if(a==="kpreg"){el.disabled=true;await kpRegister(el.dataset.id,el.dataset.v==="yes")}
+  else if(a==="kpreg"){el.disabled=true;await kpRegister(el.dataset.id,el.dataset.v)}else if(a==="kpban"){await kpBan(el.dataset.id)}
   else if(a==="kpclose"||a==="kpreopen"){var lid=el.dataset.id,cl=a==="kpclose";
     if(cl&&el.dataset.armed!=="1"){el.dataset.armed="1";el.textContent="Закрыть? Нажмите ещё раз";return}el.disabled=true;
     try{await mutate(function(d){var k=kp0(d),l=k.lots[lid];if(!l)throw{code:"net"};l.closed=cl?Date.now():0;if(!cl){Object.keys(k.reqs).forEach(function(rid){var q=k.reqs[rid];if(q.lid===lid&&q.status==="ref"&&q.autoRef){q.status="new";delete q.autoRef}})}kpLog(k,cl?"Позиция закрыта":"Позиция снова активна",l.title)});toast(cl?"Позиция перенесена в закрытые":"Позиция снова в активных")}catch(e){el.disabled=false;toast(failMsg(e))}}
